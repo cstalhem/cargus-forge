@@ -96,13 +96,13 @@ done_check() {
 nl=$'\n'
 
 setup
-check "a new repo: prints the facts, every file missing, no setup umbrella, workflows or docs, and no findings"
+check "a new repo: prints the facts, every file missing, no setup umbrella or docs, and no findings"
 run
 [ "${out%%"$nl"*}" = '## Facts' ] || miss "the first line is not ## Facts"
 has "### Repo$nl- repo: \`acme/widget\`$nl- allow_squash_merge: \`true\`$nl- actions_enabled: \`true\`$nl" \
   "### Files$nl- \`docs/agents/commands.md\` · missing$nl- \`.claude/rules/\` · missing$nl$nl" \
   '- close-sub-issue · `.github/workflows/close-sub-issue.yml` · missing' \
-  "### Stack$nl- none$nl$nl### Setup umbrella$nl- none$nl$nl### Workflows$nl- none$nl$nl### Docs$nl- none$nl" \
+  "### Stack$nl- none$nl$nl### Setup umbrella$nl- none$nl$nl### Docs$nl- none$nl" \
   "## Findings$nl- none"
 done_check
 
@@ -144,16 +144,12 @@ lacks '```diff'
 done_check
 
 setup
-check "a workflow copy that differs from the template is printed as differs, with the diff"
+check "a workflow copy that differs from the template is printed as differs, and the next line ends the section"
 mkdir -p .github/workflows
 sed 's/^name: .*/name: our own name/' "$templates/close-sub-issue.yml" > .github/workflows/close-sub-issue.yml
 cmp -s "$templates/close-sub-issue.yml" .github/workflows/close-sub-issue.yml && miss "the fixture copy does not differ"
 run
-has '- close-sub-issue · `.github/workflows/close-sub-issue.yml` · differs' \
-  '```diff' \
-  '--- .github/workflows/close-sub-issue.yml' \
-  '+++ templates/close-sub-issue.yml' \
-  '-name: our own name'
+has "### Optional behaviours$nl- close-sub-issue · \`.github/workflows/close-sub-issue.yml\` · differs$nl$nl### Stack$nl"
 done_check
 
 setup
@@ -268,21 +264,18 @@ ok=1; why=''; out=''
 awk 'NR > 1 && $0 == "---" { exit } NR > 1' "$here/../SKILL.md" | grep -qx 'model: fable' || miss "the frontmatter lacks the line model: fable"
 done_check
 
-check "SKILL.md pre-approves each GitHub write of the setup umbrella: issues, sub-issue links, labels and the feature branch"
+check "SKILL.md pre-approves only the commands that it injects: the rules, the template checksum and setup.sh"
 ok=1; why=''; out=''
-frontmatter=$(awk 'NR > 1 && $0 == "---" { exit } NR > 1' "$here/../SKILL.md")
-for want in \
-  '  - Bash(gh api -X POST repos/{owner}/{repo}/issues -f title=* -F body=@*)' \
-  '  - Bash(gh api -X POST repos/{owner}/{repo}/issues/*/sub_issues -F sub_issue_id=*)' \
-  "  - Bash(gh api -X POST repos/{owner}/{repo}/issues/* -f 'labels[]=engineering:shaped')" \
-  "  - Bash(gh api -X POST repos/{owner}/{repo}/issues/* -f 'labels[]=engineering:umbrella')" \
-  '  - Bash(gh issue develop *)'; do
-  grep -qxF -- "$want" <<<"$frontmatter" || miss "the frontmatter lacks the line: $want"
-done
+out=$(awk 'NR > 1 && $0 == "---" { exit } NR > 1' "$here/../SKILL.md" | awk '/^[^ ]/ { a = ($0 == "allowed-tools:"); next } a')
+want=$(printf '%s\n' \
+  '  - Bash(cat "${CLAUDE_PLUGIN_ROOT}/references/rules.md")' \
+  '  - Bash(sha256sum "${CLAUDE_PLUGIN_ROOT}/templates/close-sub-issue.yml")' \
+  '  - Bash(bash "${CLAUDE_PLUGIN_ROOT}/skills/setup/setup.sh")')
+[ "$out" = "$want" ] || miss "allowed-tools is not these three lines: $want"
 done_check
 
 setup
-check "docs: ADR folders and glossaries the plugin cannot see give findings with the action to move them, rule docs are listed, and none is changed"
+check "docs: ADR folders and glossaries outside the plugin's paths and rule docs are listed under Docs with no finding, and none is changed"
 mkdir -p docs/adr doc/decisions architecture/records wiki .github/PULL_REQUEST_TEMPLATE src/decisions notes vendor
 printf '# x\n' | tee docs/adr/0001-a.md doc/decisions/0001-a.md doc/decisions/0002-b.md \
   architecture/records/first.md notes/ADR-007-c.md docs/glossary.md CONTEXT.md wiki/Glossary.md \
@@ -302,9 +295,8 @@ has "### Docs$nl- adr · \`docs/adr/\` · 1 file$nl- adr · \`architecture/recor
   '- rules · `AGENTS.md`' \
   '- rules · `CLAUDE.md`' \
   '- rules · `CONTRIBUTING.md`' \
-  '- `doc/decisions/` looks like an ADR folder (2 files), which the plugin cannot see: it reads ADRs only in `docs/adr/`. Move its ADRs into `docs/adr/`.' \
-  '- `wiki/Glossary.md` looks like a glossary, which the plugin cannot see: it reads terms only in `docs/glossary.md`. Move its terms into `docs/glossary.md`.'
-lacks 'src/decisions' 'vendor/' 'README.md' '`docs/adr/` looks like' '`docs/glossary.md` looks like'
+  "## Findings$nl- none"
+lacks 'src/decisions' 'vendor/' 'README.md'
 done_check
 
 setup
@@ -329,8 +321,7 @@ real_script=$script
 script=$repo/plugins/engineering/skills/setup/setup.sh
 run
 script=$real_script
-has "### Docs$nl- glossary · \`docs/terminology.md\`$nl$nl" \
-  "## Findings$nl- \`docs/terminology.md\` looks like a glossary"
+has "### Docs$nl- glossary · \`docs/terminology.md\`$nl$nl"
 lacks 'briefs/glossary.md' 'plugins/engineering/decisions'
 done_check
 
@@ -343,15 +334,14 @@ has "### Docs$nl- none$nl"
 done_check
 
 setup
-check "workflows: each workflow file other than the plugin's is listed by path, and with none the section says none"
-run
-has "### Workflows$nl- none$nl"
+check "with workflow files other than the plugin's, the facts are the sections Repo, Files, Optional behaviours, Stack, Setup umbrella and Docs"
 mkdir -p .github/workflows
 cp "$templates/close-sub-issue.yml" .github/workflows/close-sub-issue.yml
 printf 'name: ci\n' | tee .github/workflows/ci.yml .github/workflows/release.yaml > /dev/null
+git add -A && git commit -qm workflows
 run
-has "### Workflows$nl- \`.github/workflows/ci.yml\`$nl- \`.github/workflows/release.yaml\`$nl$nl"
-lacks '- `.github/workflows/close-sub-issue.yml`'$'\n'
+want=$(printf '%s\n' '### Repo' '### Files' '### Optional behaviours' '### Stack' '### Setup umbrella' '### Docs')
+[ "$(printf '%s\n' "$out" | grep '^###')" = "$want" ] || miss "the section headings are not: $want"
 done_check
 
 setup
