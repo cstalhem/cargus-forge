@@ -104,8 +104,8 @@ The PR that execute opens for a single issue or a sub-issue.
 - <change> (<D<n> | #<umbrella> D<n> | the scenario it makes pass>)
 
 ## Scenario tests
-- <scenario> · <test file and name> · red: <failure line>
-- <scenario> · no test: <reason>
+- <k> · <test file>:<line> · red: <failure line>
+- <k> · no test: reason <r>, <why in one clause>
 
 ## Deviations
 - <one line>
@@ -113,5 +113,5 @@ The PR that execute opens for a single issue or a sub-issue.
 
 - The first line is `Closes #<n>` for a single issue. For a sub-issue it is "Sub-issue #<n> of #<parent>. This PR goes into `<base>`, so it has no `Closes` line."
 - Each `## What it delivers` bullet is one change, and names the decision it serves (`D<n>` or `#<umbrella> D<n>`) or the scenario it makes pass. The section does not list the changes per file.
-- `## Scenario tests` has one line for each of the issue's scenarios, in the issue's order: the first form for a scenario that has a scenario test, with the failure line of its red run, and the second for a scenario that has none, with one of the four no-test reasons.
+- `## Scenario tests` has one line for each of the issue's scenarios, in the issue's order. `<k>` is the scenario's place in the issue's `## Scenarios` list, counted from 1, and the line holds no WHEN … THEN text. The first form is for a scenario that has a scenario test, with the failure line of its red run. The second is for a scenario that has none, with `<r>` the number of one of the four no-test reasons.
 - `## Deviations` is there only when a deviation rule was used or a question was answered from another session. It has one line for each: the deviation, or `Autopilot: <question> → <answer>, because <why>` for an answer from another session.
