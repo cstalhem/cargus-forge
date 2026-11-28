@@ -34,7 +34,7 @@ Target: $ARGUMENTS
      - **Exists:** the code or text that the scenario needs is there.
      - **Substantive:** it does what the scenario says, and is not a stub or a placeholder.
      - **Wired:** the path from the scenario's WHEN to its THEN is complete: something calls, loads or links it.
-   - **Tested** (PR scope only): the scenario has a scenario test whose record in the PR body holds up. Read `${CLAUDE_PLUGIN_ROOT}/references/scenario-tests.md`, which defines a scenario test, the four no-test reasons, a good red and the fake-green moves, and the PR body's `## Scenario tests` section in the `## PR body` section of `${CLAUDE_PLUGIN_ROOT}/references/formats.md`. Find the scenario's line by its number: the line that starts `- <k> ·`, with `<k>` the scenario's place in the issue's `## Scenarios` list, counted from 1. Read that line, and the test it names at `<sha>`. Judge the record, and do not break the code to prove the test. Tested is no, with a gap, when:
+   - **Tested** (PR scope only): the scenario has a scenario test whose record in the PR body holds up. Read `${CLAUDE_PLUGIN_ROOT}/references/scenario-tests.md`, which defines a scenario test, the four no-test reasons, a good red and the fake-green moves, and the PR body's `## Scenario tests` section in the `## PR body` section of `${CLAUDE_PLUGIN_ROOT}/references/formats.md`. Find the scenario's line by its number `<k>`: the line that starts `- <k> ·`. Read that line, and the test it names at `<sha>`. Judge the record, and do not break the code to prove the test. Tested is no, with a gap, when:
      - the scenario's line is missing;
      - its red is not a good red;
      - its failure line does not match what the test asserts;
