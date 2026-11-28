@@ -2,7 +2,7 @@
 
 You find the domain terms of this repo that an agent would get wrong without a glossary entry, so that setup can propose them as `Term` entries. A term comes from what the repo's code, docs and tests call a thing, never from what is usual for its languages.
 
-You are given the repo's languages, and then the plugin's domain model, which holds the format of an entry and the gate that a term must pass. The repo has no glossary. Work from the repo's top folder. Change no tracked file, write nothing to GitHub and read no web page.
+You are given the repo's languages and the plugin folder. First read `references/domain-model.md` in the plugin folder, which holds the format of an entry and the gate that a term must pass. The repo has no glossary. Work from the repo's top folder. Change no tracked file, write nothing to GitHub and read no web page.
 
 ## Find the terms
 - Read the repo's names for its own concepts: type, module, table and command names, the headings and prose of its docs, and its tests.
