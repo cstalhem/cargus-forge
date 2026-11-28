@@ -34,7 +34,7 @@ Target: $ARGUMENTS
      - **Exists:** the code or text that the scenario needs is there.
      - **Substantive:** it does what the scenario says, and is not a stub or a placeholder.
      - **Wired:** the path from the scenario's WHEN to its THEN is complete: something calls, loads or links it.
-   - **Tested** (PR scope only): the scenario has a scenario test whose record in the PR body holds up. Read `${CLAUDE_PLUGIN_ROOT}/references/scenario-tests.md`, which defines a scenario test, the four no-test reasons, a good red and the fake-green moves, and the PR body's `## Scenario tests` section in the `## PR body` section of `${CLAUDE_PLUGIN_ROOT}/references/formats.md`. Read the section's line for the scenario, and the test it names at `<sha>`. Judge the record, and do not break the code to prove the test. Tested is no, with a gap, when:
+   - **Tested** (PR scope only): the scenario has a scenario test whose record in the PR body holds up. Read `${CLAUDE_PLUGIN_ROOT}/references/scenario-tests.md`, which defines a scenario test, the four no-test reasons, a good red and the fake-green moves, and the PR body's `## Scenario tests` section in the `## PR body` section of `${CLAUDE_PLUGIN_ROOT}/references/formats.md`. Find the scenario's line by its number `<k>`: the line that starts `- <k> ·`. Read that line, and the test it names at `<sha>`. Judge the record, and do not break the code to prove the test. Tested is no, with a gap, when:
      - the scenario's line is missing;
      - its red is not a good red;
      - its failure line does not match what the test asserts;
@@ -42,8 +42,8 @@ Target: $ARGUMENTS
      - the test asserts only a call;
      - its line gives a no-test reason that is not one of the four, or that does not fit the scenario.
      In umbrella scope, a scenario has no Tested check.
-   - **Test integrity** (PR scope only): add one `Test integrity` row to the table, with no Exists, Substantive, Wired or Tested checks. Read `gh pr diff <pr>` for each fake-green move that `scenario-tests.md` lists. An existing test that the PR removes or loosens is a move only when no scenario of the issue changes that behaviour. The Grade is PASS when the diff holds no move, and FAIL otherwise. Its gaps name the `file:line` and the move, and its Evidence cell holds the strongest of them, or `none` when the row passes.
-   - Add one row to the table for each `Term` decision and each `ADR` decision, a `## Decisions` line that starts `D<n> · Term:` or `D<n> · ADR:`. In PR scope, take the issue's own decisions, and each `#<umbrella> D<n>` line of the issue whose decision in the umbrella is a `Term` or an `ADR` decision, read with `gh api repos/{owner}/{repo}/issues/<umbrella>`. In umbrella scope, take the umbrella's own decisions.
+   - **Test integrity** (PR scope only): grade one `Test integrity` row, with no Exists, Substantive, Wired or Tested checks. Read `gh pr diff <pr>` for each fake-green move that `scenario-tests.md` lists. An existing test that the PR removes or loosens is a move only when no scenario of the issue changes that behaviour. The Grade is PASS when the diff holds no move, and FAIL otherwise. Its gaps name the `file:line` and the move.
+   - Grade one row for each `Term` decision and each `ADR` decision, a `## Decisions` line that starts `D<n> · Term:` or `D<n> · ADR:`. In PR scope, take the issue's own decisions, and each `#<umbrella> D<n>` line of the issue whose decision in the umbrella is a `Term` or an `ADR` decision, read with `gh api repos/{owner}/{repo}/issues/<umbrella>`. In umbrella scope, take the umbrella's own decisions.
    - A `Term` row is named `Term: <Term>`. Grade it by reading `git show <sha>:docs/glossary.md`:
      - **Exists:** the file has an entry for the term, a line that starts `**<Term>**:`.
      - **Substantive:** the entry holds the decision's definition, and the decision's `_Avoid_` words on an `_Avoid_: <words>` line under it, or no `_Avoid_` line when the decision has none.
@@ -52,24 +52,24 @@ Target: $ARGUMENTS
      - **Exists:** the ADR's file exists. For `ADR-NNN`, it is a `docs/adr/ADR-NNN-*.md` file. For `new: <title>`, it is a file whose `title:` frontmatter is that title.
      - **Substantive:** its `**Decision:**` line states the decision, and its Rejected alternatives section holds each of the decision's rejected alternatives.
      - **Wired:** `docs/adr/README.md` at `<sha>` has the ADR's row. A missing file fails the row.
-   - Add one `Rules` row to the table when the repo has rules at `<sha>`: when `git ls-tree --name-only <sha> .claude/rules/` lists files. When it lists none, add no `Rules` row. Read each listed file with `git show <sha>:<path>`. A rule is a line of a file that says what code in the repo does or never does, as the Repo rules section defines it. A rule in a file with `paths:` frontmatter applies only to files that match those paths. The row has two parts, and no Exists, Substantive or Wired checks:
+   - Grade one `Rules` row when the repo has rules at `<sha>`: when `git ls-tree --name-only <sha> .claude/rules/` lists files. When it lists none, add no `Rules` row. Read each listed file with `git show <sha>:<path>`. A rule is a line of a file that says what code in the repo does or never does, as the Repo rules section defines it. A rule in a file with `paths:` frontmatter applies only to files that match those paths. The row has two parts, and no Exists, Substantive or Wired checks:
      - **Rule test:** read the lines that the PR adds or changes under `.claude/rules/` from `git diff origin/<base>...<sha> -- .claude/rules/`, with `<base>` the PR's `base.ref`, or `main` in umbrella scope. Grade each one by the rule test of the Repo rules section, using the repo's glossary at `<sha>` if it has one and the repo's files, before you read the issue, the PR body or the rest of the diff. A line that fails it is a gap. A `(see skill: <name>)` that names no skill at `<sha>` is also a gap: `git show <sha>:.claude/skills/<name>/SKILL.md` must exist.
      - **Violations:** check the rest of the diff against each rule: the PR's `gh pr diff <pr>` in PR scope, and `git diff origin/main...HEAD` in umbrella scope.
-     The Grade is PASS when no line fails the rule test and no rule is violated, and FAIL otherwise. Its gaps are one for each failed line and each violation, naming the `file:line` and the rule, and the Evidence cell holds the strongest of them, or the count of rules read when the row passes.
+     The Grade is PASS when no line fails the rule test and no rule is violated, and FAIL otherwise. Its gaps are one for each failed line and each violation, naming the `file:line` and the rule.
    - Run the issue's Verify command (an umbrella issue has none) and each pre-PR check, as the rules say, and record each result.
    - A `Term` row or an `ADR` row passes only when its three checks are yes. In PR scope, a scenario passes only when Exists, Substantive, Wired and Tested are all yes; in umbrella scope, when the first three are. A row that fails is a gap. The scenarios' result is PASS only when every row's Grade is PASS.
-   - In the same pass, rate the merge risk with these four categories and no others. Each rating is one word. When a rating is not its category's best, add ` · <gap>` after it for each gap behind it, with its `file:line` and why.
+   - In the same pass, rate the merge risk with these four categories and no others. Each rating is one word. When a rating is below its category's best, add ` · <reason>` after it: one reason of one sentence with one `file:line`. A rating at its best, and N/A, carries none.
      - **Alignment** (poor / decent / good): whether each change in the diff is named. In PR scope, a change is named by a `## What it delivers` bullet or a `## Deviations` line of the PR. In umbrella scope, it is named by the umbrella's scenarios, its decisions or the `## Deviations` lines of the merged sub-issue PRs, whose bodies `gh api --paginate 'repos/{owner}/{repo}/pulls?base=<branch>&state=closed&per_page=100'` lists. Poor when an unnamed change touches behaviour, decent when an unnamed change touches only text or formatting, good when every change is named.
      - **Impact** (large / medium / small): how much breaks if the change is wrong. Large when it touches a sensitive area: authentication and permissions, secrets, data migrations, public interfaces, or code that many callers share; it is also large when it touches a file that every later agent session loads: `.claude/rules/`, CLAUDE.md, a skill's `allowed-tools`, hooks, CI workflows. Small when it touches only docs or tests. Medium otherwise.
      - **Rollback cost** (high / medium / low): what it takes to undo the change after the merge. Low when reverting the merge undoes all of it, medium when the revert needs a follow-up step such as regenerating a file, high when the change leaves effects that a revert does not undo, such as data written or deleted, or messages sent.
      - **Error detection** (poor / decent / good / N/A): whether a break after the merge shows itself, as a failing test, check or error, rather than going quiet. N/A when the change cannot fail at runtime.
      - The level is high when two or more categories have their worst rating (poor, large, high, poor), medium when one does or when two or more have their middle rating (decent, medium, medium, decent), low otherwise. N/A counts as good.
      - Category text adapts https://github.com/warpdotdev/common-skills/blob/main/.agents/skills/merge-risk/SKILL.md, credited there to Matt Pocock's `pr` skill.
-   - Do not post, push or change files. Return the report in this format:
+   - A part that passes is shown only as a count; a line of its own is for what fails, is pending or rates below best. Do not post, push or change files. Return the report in this format:
      ```markdown
-     ## verify: **<VERDICT>** · merge risk **<level>** · <PR or umbrella> scope · #<issue> (<title>)
+     ## verify: **<VERDICT>** · merge risk **<level>**
 
-     Checked at `<sha>` by a fresh-context agent that did not write the code.
+     Checked at `<sha>`: <p> of <n> rows and <p> of <n> commands pass.
 
      ### Merge risk
      - **Alignment:** <rating>
@@ -77,23 +77,23 @@ Target: $ARGUMENTS
      - **Rollback cost:** <rating>
      - **Error detection:** <rating>
 
-     | # | Scenario | Tested | Grade | Evidence |
-     |---|---|---|---|---|
-
      ### Gaps
-     ### Verify commands
+     - <row> · <check>: <why> (<evidence>)
+     Failed or pending: <each command that failed>
      ```
    - Leave `<VERDICT>` in the heading as written. verify fills it in. Fill in `<level>` from the level rule above.
-   - Add one table row for each scenario, each `Term` row, each `ADR` row, the `Rules` row and, in PR scope, the `Test integrity` row. The Scenario cell holds a short label, not the full scenario text. The Tested cell is `yes` or `no` for a scenario row in PR scope, and `n/a` in every other row. The Grade is PASS when the row's checks are all yes, and FAIL otherwise; the `Rules` row's and the `Test integrity` row's Grade follow their own bullets above. The Evidence cell holds one `file:line` or one command: the single strongest pointer.
-   - Add `### Gaps` only when a row fails. Write one entry for each gap: the row, the check that failed (exists, substantive, wired or tested) and why, with its evidence. A `Rules` gap names the `file:line` and the rule instead of a check, and a `Test integrity` gap the `file:line` and the move. When every row passes, leave the section out.
-   - Under `### Verify commands`, write one line for each command with its result.
-   - Write the report's own words, such as the gap entries and the reasons after a rating, by the lines on text for the user. The headings, the table's header and the lines this format fixes stay as given.
+   - The rows are each scenario, each `Term` row, each `ADR` row, the `Rules` row and, in PR scope, the `Test integrity` row. A row passes when its checks are all yes; the `Rules` row and the `Test integrity` row follow their own bullets above. The commands are the issue's Verify command and each pre-PR check. Count the rows and the commands that pass in the "Checked at" line.
+   - Add `### Gaps` only when a row or a command fails. Write one entry for each row that fails: the row, the check that failed (exists, substantive, wired or tested) and why, with its evidence. A `Rules` gap names the `file:line` and the rule instead of a check, and a `Test integrity` gap the `file:line` and the move. End the section with the `Failed or pending:` line, which lists only the commands that failed, and leave the line out when every command passes.
+   - Write the report's own words, such as the gap entries and the reasons after a rating, by the lines on text for the user. The headings and the lines this format fixes stay as given.
 4. **Checks.** Start this step only after the agent has returned, so the checks are read as late as possible.
    - **PR scope:** read the check runs on the SHA from step 2 once, and do not wait for them: `gh api --paginate 'repos/{owner}/{repo}/commits/<sha>/check-runs?per_page=100' --jq '.check_runs[] | {name, status, conclusion, html_url}'`. A run whose `status` is not `completed` is pending. A completed run passed if its `conclusion` is `success`, `neutral` or `skipped`, and failed otherwise. Only check runs count, not commit statuses.
    - **Umbrella scope:** read no check runs. ship reads the final PR's checks.
-   - **Verdict:** FAIL if any row's Grade is FAIL or a check run failed; else PENDING if a check run is pending; else PASS. The merge risk is graded on every run and sets no verdict.
-   - In the agent's heading, replace `<VERDICT>` with `PASS`, `FAIL` or `PENDING`. In PR scope, add to the end of the report a `### Checks` section with one line for each run, `- <name>: passed`, `failed (<html_url>)` or `pending`, or `- none` when there are none. Change nothing else in the report.
-   - The report's order is: the heading, the "Checked at" line, `### Merge risk`, the table, `### Gaps` (only when a row fails), `### Verify commands`, then `### Checks` in PR scope.
+   - **Verdict:** FAIL if the "Checked at" line counts a row that does not pass or a check run failed; else PENDING if a check run is pending; else PASS. The merge risk is graded on every run and sets no verdict.
+   - In the agent's heading, replace `<VERDICT>` with `PASS`, `FAIL` or `PENDING`. In PR scope, also:
+     - make the "Checked at" line `Checked at `<sha>`: <p> of <n> rows, <p> of <n> commands and <p> of <n> check runs pass.`;
+     - add each check run that failed, as `<name> failed (<html_url>)`, and each that is pending, as `<name> pending`, to the `Failed or pending:` line, and add that line, and `### Gaps` above it, when the report has none.
+     Change nothing else in the report.
+   - The report's order is: the heading, the "Checked at" line, `### Merge risk`, then `### Gaps` (only when a row, a command or a check run fails or is pending).
 5. **Post.** Write the report from step 4 to a file, as the rules say. In both scopes, run `gh api -X POST repos/{owner}/{repo}/issues/<n>/comments -F body=@<path>`: a PR takes comments on the issues path. Read the comment back with `gh api repos/{owner}/{repo}/issues/comments/<id>`, where `<id>` is the `id` that the post returns. Keep the comment's `html_url` from the post or the read-back, for step 6.
 6. **Result.** Start this step only after the comment from step 5 is posted. If posting failed, stop and say so.
    - **PR scope, PASS:** mark PR `<n>` ready as the rules say. The merge risk decides no ready mark, at any level.
