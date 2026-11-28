@@ -8,17 +8,13 @@ if [ ! -f "$lib" ]; then
 fi
 . "$lib"
 
-for tool in gh jq git diff cmp awk; do
+for tool in gh jq git cmp awk; do
   command -v "$tool" >/dev/null 2>&1 || fail "$tool is not installed."
 done
 
 plugin_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." 2>/dev/null && pwd -P) \
   || fail "cannot find the plugin's directory from $0."
-templates=$plugin_root/templates
-
-behaviours=(
-  "close-sub-issue|.github/workflows/close-sub-issue.yml|close-sub-issue.yml"
-)
+template=$plugin_root/templates/close-sub-issue.yml
 
 report=''
 findings=()
@@ -66,16 +62,6 @@ facts_repo() {
   esac
 }
 
-add_diff() {
-  local d rc
-  d=$(diff -u -L "$1" -L "$2" "$3" "$4" 2>&1)
-  rc=$?
-  [ "$rc" -le 1 ] || fail "diff $1 $2: $d"
-  line '```diff'
-  line "$d"
-  line '```'
-}
-
 facts_files() {
   local path=docs/agents/commands.md rules=.claude/rules n=0
   line '### Files'
@@ -94,26 +80,21 @@ facts_files() {
 }
 
 facts_behaviours() {
-  local entry name path template rc
-  line '### Optional behaviours'
-  for entry in "${behaviours[@]}"; do
-    IFS='|' read -r name path template <<<"$entry"
-    [ -f "$templates/$template" ] || fail "cannot find the template $templates/$template."
-    if [ ! -f "$path" ]; then
-      line "- $name · \`$path\` · missing"
-      continue
-    fi
-    cmp -s "$path" "$templates/$template"
+  local path=.github/workflows/close-sub-issue.yml state rc
+  [ -f "$template" ] || fail "cannot find the template $template."
+  if [ ! -f "$path" ]; then
+    state=missing
+  else
+    cmp -s "$path" "$template"
     rc=$?
     case $rc in
-      0) line "- $name · \`$path\` · current" ;;
-      1)
-        line "- $name · \`$path\` · differs"
-        add_diff "$path" "templates/$template" "$path" "$templates/$template"
-        ;;
-      *) fail "cannot compare $path with $templates/$template." ;;
+      0) state=current ;;
+      1) state=differs ;;
+      *) fail "cannot compare $path with $template." ;;
     esac
-  done
+  fi
+  line '### Optional behaviours'
+  line "- close-sub-issue · \`$path\` · $state"
   line
 }
 
@@ -148,16 +129,6 @@ facts_stack() {
   line
 }
 
-add_lines() {
-  local l
-  while IFS= read -r l; do
-    case $l in
-      'F '*) line "${l#F }" ;;
-      'W '*) findings+=("${l#W }") ;;
-    esac
-  done <<<"$1"
-}
-
 facts_umbrella() {
   local marker='<!-- engineering:setup umbrella -->' out
   read_list 'repos/{owner}/{repo}/issues?state=open'
@@ -169,25 +140,6 @@ facts_umbrella() {
     || fail "cannot read the open issues."
   line '### Setup umbrella'
   line "$out"
-  line
-}
-
-facts_workflows() {
-  local file entry path skip n=0
-  line '### Workflows'
-  shopt -s nullglob
-  for file in .github/workflows/*.yml .github/workflows/*.yaml; do
-    skip=0
-    for entry in "${behaviours[@]}"; do
-      IFS='|' read -r _ path _ <<<"$entry"
-      [ "$file" = "$path" ] && skip=1
-    done
-    [ "$skip" = 0 ] || continue
-    line "- \`$file\`"
-    n=$((n + 1))
-  done
-  shopt -u nullglob
-  [ "$n" -gt 0 ] || line '- none'
   line
 }
 
@@ -226,22 +178,15 @@ facts_docs() {
         rules[++r] = path
     }
     END {
-      if (docadr > 0) print "F - adr · `docs/adr/` · " docadr " file" (docadr == 1 ? "" : "s")
-      for (i = 1; i <= k; i++) {
-        d = order[i]; c = adr[d] " file" (adr[d] == 1 ? "" : "s")
-        print "F - adr · `" d "/` · " c
-        print "W `" d "/` looks like an ADR folder (" c "), which the plugin cannot see: it reads ADRs only in `docs/adr/`. Move its ADRs into `docs/adr/`."
-      }
-      if (docgloss) print "F - glossary · `docs/glossary.md`"
-      for (i = 1; i <= g; i++) {
-        print "F - glossary · `" glossary[i] "`"
-        print "W `" glossary[i] "` looks like a glossary, which the plugin cannot see: it reads terms only in `docs/glossary.md`. Move its terms into `docs/glossary.md`."
-      }
-      for (i = 1; i <= r; i++) print "F - rules · `" rules[i] "`"
-      if (k + g + r + docadr + docgloss == 0) print "F - none"
+      if (docadr > 0) print "- adr · `docs/adr/` · " docadr " file" (docadr == 1 ? "" : "s")
+      for (i = 1; i <= k; i++) print "- adr · `" order[i] "/` · " adr[order[i]] " file" (adr[order[i]] == 1 ? "" : "s")
+      if (docgloss) print "- glossary · `docs/glossary.md`"
+      for (i = 1; i <= g; i++) print "- glossary · `" glossary[i] "`"
+      for (i = 1; i <= r; i++) print "- rules · `" rules[i] "`"
+      if (k + g + r + docadr + docgloss == 0) print "- none"
     }' 2>/dev/null) || fail "cannot read the list of the repo's files."
   line '### Docs'
-  add_lines "$out"
+  line "$out"
   line
 }
 
@@ -252,7 +197,6 @@ facts_files
 facts_behaviours
 facts_stack
 facts_umbrella
-facts_workflows
 facts_docs
 
 line '## Findings'
