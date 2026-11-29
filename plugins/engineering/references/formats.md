@@ -48,6 +48,7 @@ One session of work.
 - The body starts with `## What it delivers`. A sub-issue's parent and blockers live only in GitHub's links, a parent link and "blocked by" links, which slice sets and reads back. The body does not list them.
 - `## Decisions` is optional. Add it only if the issue settles something that its scenarios do not state, or points to an umbrella decision.
 - When a sub-issue depends on an umbrella decision, point to it as `#<umbrella> D<n>`. Do not copy its text. A bare `D<n>` always means a decision of the issue itself.
+- `## Verify` reads `none: reason 1, <why>` when the size test passes the issue with no verify command.
 
 ## Term decision
 A decision that settles one domain term, in the `## Decisions` section of an umbrella issue or an issue. It holds the whole glossary entry for `docs/glossary.md`, in the format of `references/domain-model.md`:
