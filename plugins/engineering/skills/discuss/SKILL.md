@@ -11,6 +11,8 @@ allowed-tools:
   - Bash(gh api -X POST repos/{owner}/{repo}/issues/* -f 'labels[]=engineering:umbrella')
   - Bash(gh api -X DELETE repos/{owner}/{repo}/issues/*/labels/engineering:needs-discussion)
   - Bash(gh api repos/{owner}/{repo}/issues/* --jq '[.labels[].name]')
+  - Bash(gh api repos/{owner}/{repo}/issues/* --jq .body)
+  - Bash(gh issue edit * --attach *)
 ---
 
 # discuss
@@ -37,12 +39,14 @@ Request: $ARGUMENTS
      - **Must be true:** list under `Must be true:` the facts it rests on. Check each fact as the rules say, and keep the output. Ask a fact that no such check can settle as a numbered question that names it as unchecked. Record a fact accepted as unchecked, or a result only a merged and synced plugin can show, as the decisions in `formats.md` say.
    - **Defaults:** a point with one sensible answer is not a question; state it in the round as one line, `Default: <answer>, because <why>`, before the numbered questions; "yes" accepts it, and the user can override it as they would a question.
    - **Details:** the supporting detail goes in a `Details` part that ends the round, with one block for each question number that has any. Check names, traces and checked output stand only here, and each block says in one plain sentence what was checked and what it showed.
-3. **Draft.** Run the size test. Show the draft issue body in the format it picks (pass: issue; fail: umbrella issue), then the verdict for each of the four criteria. Record each accepted term as a `Term` decision and each accepted ADR as an `ADR` decision, as the section below says. An umbrella issue for a design that adds a part that runs holds the trace of the accepted design in its `## Design`. List each item that the rounds put off for later as `Put off: <item>`; the "yes" covers filing each as a request. An idea that the rounds turned down is not put off, and stays a line in the issue. Wait for "yes". If the user changes something, update the draft and show it again.
+3. **Draft.** If the request changes something people look at, first show a mockup: load `html_preview` and `html_render` with ToolSearch (`select:mcp__t3-code__html_preview,mcp__t3-code__html_render`), pass one self-contained inline HTML page to `html_preview`, then to `html_render`. The PNG to attach is the file that `html_preview`'s result names as its image source, a path under the session's `tool-results` folder. If a tool cannot be loaded or the result names no PNG, say so and go on without a mockup. Then run the size test. Show the draft issue body in the format it picks (pass: issue; fail: umbrella issue), then the verdict for each of the four criteria. Record each accepted term as a `Term` decision and each accepted ADR as an `ADR` decision, as the section below says. An umbrella issue for a design that adds a part that runs holds the trace of the accepted design in its `## Design`. List each item that the rounds put off for later as `Put off: <item>`; the "yes" covers filing each as a request. An idea that the rounds turned down is not put off, and stays a line in the issue. Wait for "yes". If the user changes something, update the draft and show it again.
 4. **Write.** After "yes", write the body to a file as the rules say. If the request is an issue `#<n>` whose author is a trusted author, run `gh api -X PATCH repos/{owner}/{repo}/issues/<n> -f title="<title>" -F body=@<path>`. Otherwise run `gh api -X POST repos/{owner}/{repo}/issues -f title="<title>" -F body=@<path>`. When the request is an issue, add its original body at the end, as the exception line in `formats.md` says. An issue whose author is not a trusted author, which step 1's read shows in its `author_association`, can edit its body after the "yes", so it gets the new issue, then the comment `Shaped as #<new>.` and `gh api -X PATCH repos/{owner}/{repo}/issues/<n> -f state=closed`.
 
    After that write, add `engineering:shaped` to the issue that this step wrote, as the rules say, so that no other issue's labels change; an umbrella issue also gets `engineering:umbrella`. If step 1's read shows that the rewritten issue carries `engineering:needs-discussion`, remove it first, then add `engineering:shaped`.
 
    Then file each put-off item from the draft with `gh api -X POST repos/{owner}/{repo}/issues -f title="<item>" -F body=@<path>`, with no label and a body that opens `Put off from #<n>.`, with `<n>` the issue that this step wrote, then holds what the item is and why the rounds put it off.
+
+   If step 3 showed a mockup, attach its PNG to the issue that this step wrote with `gh issue edit <n> --attach <png>`, after the body write, which would replace it. Read the body back with `gh api repos/{owner}/{repo}/issues/<n> --jq .body` and stop if it holds no uploaded image.
 5. **Hand off.**
    - Pass: show the issue URL. The next step is execute on this issue.
    - Fail: show the issue URL, then call the Skill tool with `engineering:slice` and the issue number.
