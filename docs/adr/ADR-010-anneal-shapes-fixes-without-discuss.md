@@ -6,7 +6,7 @@ status: active
 
 # ADR-010: An anneal shapes behaviour-preserving fixes without discuss
 
-- **Decision:** An anneal writes each fix that passes the size test as a ready sub-issue under one umbrella issue, without discuss or a yes, and the final PR into `main` is the human review.
+- **Decision:** An anneal writes each fix that passes the size test as a ready sub-issue under one umbrella issue, without discuss or a yes, and a fix needs a verify command that the checker ran and saw fail on today's code and judged would pass on correct code. The final PR into `main` is the human review.
 - **Builds on:** [ADR-008](ADR-008-autopilot-builds-ready-issues-unattended.md)
 - **Source:** [#264](https://github.com/cstalhem/cargus-forge/issues/264)
 
