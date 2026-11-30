@@ -7,6 +7,7 @@ allowed-tools:
   - Bash(cat "${CLAUDE_PLUGIN_ROOT}/references/repo-rules.md")
   - Bash(date +%F)
   - Bash(git fetch -q origin main && git rev-parse HEAD origin/main)
+  - Bash(git fetch -q origin main && git diff --name-only HEAD origin/main)
   - Bash(git ls-files)
   - Bash(cat docs/glossary.md 2>/dev/null || printf '\342\200\213')
   - Bash(gh api -X POST repos/{owner}/{repo}/issues/* -f 'labels[]=engineering:shaped')
@@ -58,13 +59,15 @@ allowed-tools:
    - **fix:** it keeps behaviour the same for users, passes the size test, and its checker returned a verify command, which it ran and saw fail on today's code and judged would pass on correct code. A finding with no such command, such as one that changes only wording, is not a fix.
    - **request:** any other confirmed finding, every bold rewrite included.
    - **drop:** a refuted finding.
+
+   Then, right before step 6's first write, run `git fetch -q origin main && git diff --name-only HEAD origin/main`, which prints the files that changed on `origin/main` since step 1. Drop each finding, whatever its route, whose files include one of them, and write nothing for it.
 6. **Requests.** For each finding with the route request, write a body with a `## Finding` section (the `file:line`, the change and why it is simpler) and a `## Candidate rule` section (the rule, or `none`). It has no `## Scenarios` and no `## Goal` section, so it is a request. Create it with `gh api -X POST repos/{owner}/{repo}/issues -f title="Anneal <date> · <area>: <title>" -F body=@<path>`, and read it back as the rules say. `<date>` is the Facts' date. Add no label to a request.
 7. **Umbrella.** Only if at least one finding has the route fix; otherwise write no umbrella issue and create no branch, and go to step 9.
    1. Write each fix's sub-issue body in the issue format of `formats.md`, with no `## Decisions` section: `## What it delivers` is the change with the same behaviour for users; `## Scenarios` holds the scenarios that the verify command proves, and, when the fix has a rule, `WHEN .claude/rules/<area>.md is read THEN it holds <rule>`; `## Files` holds the files the finding names, and `.claude/rules/<area>.md` when it has a rule; `## Verify` is the checker's verify command, and for a fix with a rule, also checks that `.claude/rules/<area>.md` holds it.
    2. Write the umbrella body in the umbrella format: a `## Goal` sentence, `## Scenarios` holding every fix's scenarios, `## Design` saying that each sub-issue is one fix, built one at a time with no discuss, and the final PR into `main` is the review, and `## Out of scope` with a line `- #<n> <title>` for each request step 6 wrote, or `- none`. Create it titled `Anneal <date>` as step 6 creates a request, read it back, and add `engineering:shaped` and `engineering:umbrella` to it, as the rules say.
    3. Create the feature branch `<u>-anneal-<date>`, with `<u>` the umbrella's number, from `main` as the rules say, and read it back.
 8. **Sub-issues.** For each fix, create its sub-issue titled `Anneal <date> · <area>: <title>`, set its parent to the umbrella `<u>` and read the parent back, as the rules say, and stop if it is not `<u>`. Then add `engineering:shaped` to it, as the rules say. Set no "blocked by" link, because each fix stands alone.
-9. **Report.** Show each URL that the run wrote: each request, the umbrella issue, the feature branch and each sub-issue. Show a table with one row for each area and a column for each route, fix, request and drop, counting a merged finding once, under its area. Then the next step: Autopilot builds the umbrella issue, or `/engineering:execute #<first sub-issue>` by hand. When no finding is a fix, the next step is `/engineering:discuss #<request>` for a request, or nothing when there is none.
+9. **Report.** Show each URL that the run wrote: each request, the umbrella issue, the feature branch and each sub-issue. Show a table with one row for each area and a column for each route, fix, request and drop, counting a merged finding once, under its area. List each finding that the `origin/main` check dropped, with its title and the changed files. Then the next step: Autopilot builds the umbrella issue, or `/engineering:execute #<first sub-issue>` by hand. When no finding is a fix, the next step is `/engineering:discuss #<request>` for a request, or nothing when there is none.
 
 ## Facts
 Date: !`date +%F`
