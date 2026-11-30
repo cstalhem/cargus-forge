@@ -15,7 +15,7 @@ status: active
 - **Each operation has one command** (#368 D5): whichever of a `gh api` REST call, a GraphQL call or a `gh issue` or `gh pr` command is simplest, and no skill gives one operation two commands.
 - **Reads** go through `gh api` REST: `issues/<n>`, `/parent`, `/sub_issues`, `/dependencies/blocked_by`, `pulls/<n>` and `pulls?base=<base>` (D1).
 - **Lists** are read with `gh api --paginate` (#368 D7). Each list path passes `per_page=100`, to read fewer pages, and a `--jq` filter runs once for each page. `read_list` in `scripts/lib.sh` makes one `--paginate --slurp` call and joins the pages with `jq add`.
-- **Writes** go through `gh api` REST, and a write that works stays as it is (D9, #368 D5). Each body is written to a file first and passed as `-F body=@<path>`. No skill calls a GitHub MCP tool, `gh issue create`, `gh issue edit`, `gh issue comment`, `gh pr create` or `gh pr comment`.
+- **Writes** go through `gh api` REST, and a write that works stays as it is (D9, #368 D5). Each body is written to a file first and passed as `-F body=@<path>`. No skill calls a GitHub MCP tool, `gh issue create`, `gh issue comment`, `gh pr create` or `gh pr comment`, and none calls `gh issue edit` except discuss, which attaches a mockup's PNG with `gh issue edit <n> --attach <png>`, the only command that uploads a file (#488 D1, #480 D10). discuss runs it after the body write and reads the body back through REST.
   - discuss creates an issue with `POST issues` and rewrites it with `PATCH issues/<n>`. execute and ship open a PR with `POST pulls`, execute with `draft: true`. execute rewrites the title and body of a PR that is already open with `PATCH pulls/<pr>`. verify posts with `POST issues/<n>/comments`.
   - Every write is read back through REST, and a created branch through `gh issue develop --list`. If a required fact is missing (a sub-issue's parent, a blocked-by link, a PR's base and draft state, a posted comment, a created branch), the skill stops and names the gap.
 - **Marking a PR ready exists only in GraphQL**, so a skill runs `gh pr ready <pr>` and reads the PR back through REST, with no fallback (#368 D6). verify's `allowed-tools` pre-approves the command.
@@ -44,6 +44,7 @@ status: active
 - **A line in the umbrella body that names the feature branch:** it is hand-written state (ADR-001), and `formats.md` allows no extra section.
 - **Stop and ask the user to run execute again on a PENDING verdict:** a step with no decision in it, which an unattended Build cannot take.
 - **Wait for CI inside a T3 Code thread:** the thread stays working for the whole CI run, and Autopilot starts nothing meanwhile.
+- **A REST or GraphQL upload for a mockup's PNG** (#480 D10): neither API has one.
 - **A shared script that the skills and `status.sh` call to find an issue's branch** (#388): one command already gives the fact, and `status.sh` would need a call for each issue.
 - **Find a branch through its link only** (#388): GitHub drops the link once an open PR closes the issue, so verify and ship stop on every re-run after the final PR opens, and Autopilot cannot find the final PR.
 - **Skip the closing-PR fallback for an issue with a parent, instead of checking the `<n>-` prefix** (#388): it misses a PR that closes several single issues.
