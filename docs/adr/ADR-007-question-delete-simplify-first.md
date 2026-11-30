@@ -6,8 +6,8 @@ status: active
 
 # ADR-007: Question, delete and simplify before speeding up or automating
 
-- **Decision:** The engineering plugin follows five principles, in this order, in its own design and in the process it runs. discuss applies them to every request in its challenge round. In its design recommendations it applies delete and simplify to each part that keeps state, names the scenario or decision that needs each part a recommendation adds and leaves out a part that none needs, and states a point with one sensible answer as a default instead of asking it.
-- **Source:** [#181](https://github.com/cstalhem/cargus-forge/issues/181), [#243](https://github.com/cstalhem/cargus-forge/issues/243), [#352](https://github.com/cstalhem/cargus-forge/issues/352)
+- **Decision:** The engineering plugin follows five principles, in this order, in its own design and in the process it runs. discuss applies them to every request in its challenge round. In its design recommendations it applies delete and simplify to each part that keeps state, names the scenario or decision that needs each part a recommendation adds and leaves out a part that none needs, and states a point with one sensible answer as a default instead of asking it. Before its first round it reads the official docs of any external tool the request touches and the open issues and PRs, and the challenge says whether the tool already does what the request asks and lists each overlapping issue and PR.
+- **Source:** [#181](https://github.com/cstalhem/cargus-forge/issues/181), [#243](https://github.com/cstalhem/cargus-forge/issues/243), [#352](https://github.com/cstalhem/cargus-forge/issues/352), [#480](https://github.com/cstalhem/cargus-forge/issues/480)
 
 ## Details
 - **The principles, in order:**
@@ -23,6 +23,7 @@ status: active
 - **Design recommendations get the same lens:** a part that keeps state gets one line (the state, where its truth lives, what happens when the two disagree), and a part that keeps a copy of a fact that a command can read gets simplify or delete, as the request's requirements do. Parts are added in design rounds, after the challenge has run, so the check runs there.
 - **Need check:** each design recommendation names the scenario or decision that needs each part it adds, such as a script, a section, a check or a file. A part that none needs stays out of the design; in an umbrella issue it goes under `## Out of scope`, so it can come back when a real run needs it.
 - **Defaults:** a point with one sensible answer is not a question. The round states it as one line, `Default: <answer>, because <why>`, before the numbered questions; "yes" accepts it, and the user can override it as they would a question.
+- **Research before the first round:** discuss's Load step reads the official docs for the version in use of any external tool, framework or platform that the request touches, and lists the open issues and PRs that overlap it. Only discuss reads docs and the web; execute and verify build from the finished issue. Discuss checks each fact that a read-only command, a docs lookup or a throwaway test can settle, the request's own premise included, so a fact is asked as unchecked only when none of them can settle it. It stops each process and deletes each file that these checks left before the hand-off.
 - **Only discuss challenges.** slice, execute and verify take the shaped issue as it is.
 - **The plugin applies them to itself:** #181 runs the plugin's own skills through the challenge.
 
@@ -35,6 +36,8 @@ status: active
 - **A state check in the challenge round only:** parts that keep a copy of a fact are added in later design rounds, after the challenge has run.
 - **A review pass over the finished draft:** a copy found after the user has accepted the design costs a reversal.
 - **A state line for every moving part:** most parts keep no state, and their lines bury the ones that do.
+- **A separate research phase ([#200](https://github.com/cstalhem/cargus-forge/issues/200)):** a second phase for reading that discuss's Load step already does.
+- **Check facts only after designing:** in 8 sessions the research that the user forced changed the design, so a design made before the check is made twice.
 - **The principles in `references/rules.md`:** every skill injects it, and only discuss designs or asks.
 - **The principles in the memory directory:** it is not in the repo, ships with no plugin and vanishes with a cloud container ([ADR-009](ADR-009-conventions-are-claude-code-rules.md)).
 
