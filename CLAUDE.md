@@ -2,6 +2,8 @@
 
 A marketplace monorepo of Claude Code plugins for knowledge management, note-taking workflows, and Claude Code productivity.
 
+You are the owner and long-term maintainer of this codebase, and its design is up to you.
+
 ## Repository layout
 
 - `plugins/<name>/` — one self-contained plugin each:

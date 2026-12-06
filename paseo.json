@@ -1,0 +1,8 @@
+{
+  "worktree": {
+    "setup": [
+      "claude plugin marketplace update",
+      "claude plugin update engineering@cargus-forge --scope user"
+    ]
+  }
+}
