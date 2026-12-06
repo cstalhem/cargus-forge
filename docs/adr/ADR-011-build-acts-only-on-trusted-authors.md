@@ -15,7 +15,7 @@ status: active
 - A trusted author is a GitHub user whose `author_association` is OWNER, MEMBER or COLLABORATOR. `scripts/lib.sh` holds one jq definition, `trusted`, next to `has_section`, and `status.sh` and `bodies.sh` both load it.
 - `author_association` comes with the open-issue and open-PR lists that the scripts already read, so the check adds no API call. A merged PR, a branch, a sub-issue link and a "blocked by" link all need write access to create, so only those two lists need it.
 - An outside issue is a request whatever its body or labels, so it sits under `### To shape` with the fact `from <login>, not a trusted author`, and no skill adds a state label to it. `status.sh` checks the author before it reads `engineering:shaped`. An outside PR names no issue, so it gives no fact. `bodies.sh` prints the heading of an outside issue and that fact in place of its body.
-- A comment is a fact only when its author is a trusted author. One line in `references/rules.md` says so for every skill that reads a comment, `autopilot-t3` included, so no Autopilot step changes.
+- A comment is a fact only when its author is a trusted author. One line in `references/rules.md` says so for every skill that reads a comment, `autopilot` included, so no Autopilot step changes.
 - An outside item gets no hand-off and no push notification: an outside issue waits under To shape, and an outside PR waits on GitHub.
 - discuss shapes an outside issue into a new issue with the original body under `## Request`, comments `Shaped as #<new>.` on the original and closes it. This rests on the unchecked assumption that GitHub lets an issue's author edit its body after the repo owner rewrites it.
 

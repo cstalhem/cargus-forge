@@ -10,10 +10,10 @@ status: active
 - **Source:** [#405](https://github.com/cstalhem/cargus-forge/issues/405)
 
 ## Details
-- **Typed skills** (`disable-model-invocation: true`, so they cost no context until typed): `setup`, `discuss`, `execute`, `ship`, `next`, `autopilot-t3`, `anneal`, `delete-comment`. `research` is not built (#200), and neither is the plan page (#201).
+- **Typed skills** (`disable-model-invocation: true`, so they cost no context until typed): `setup`, `discuss`, `execute`, `ship`, `next`, `autopilot`, `anneal`, `delete-comment`. `research` is not built (#200), and neither is the plan page (#201).
 - **Called skills:** `slice`, `verify`. `grill` and `tdd` are not built and have no request.
 - **Reflect is a step of execute, not a skill.** It asks once, after the checks pass, what the work proved that a rule should hold, and it writes each evidenced proposal into the issue's PR.
-- **Calls go one way.** A typed skill calls called skills. It never calls another typed skill. Autopilot starts a Build phase through a child thread whose prompt is the typed `/engineering:execute #<n>` or `/engineering:ship #<u>` ([ADR-008](ADR-008-autopilot-builds-ready-issues-unattended.md)): the prompt types the skill, so execute keeps its required argument and `disable-model-invocation`, and no skill calls a typed skill.
+- **Calls go one way.** A typed skill calls called skills. It never calls another typed skill. Autopilot starts a Build phase through a child agent whose prompt is the typed `/engineering:execute #<n>` or `/engineering:ship #<u>` ([ADR-008](ADR-008-autopilot-builds-ready-issues-unattended.md)): the prompt types the skill, so execute keeps its required argument and `disable-model-invocation`, and no skill calls a typed skill.
 - **Scripted facts:**
   - A line such as `` !`${CLAUDE_SKILL_DIR}/status.sh` `` runs when the skill is invoked, and the model sees only its output.
   - Each command is pre-approved in `allowed-tools`.
@@ -33,7 +33,7 @@ status: active
 
 ## Rejected alternatives
 - **All skills invoked by the model:** every description is always in context, and phases start without you.
-- **execute invocable by the model, so that Autopilot could call it as a skill:** every description is always in context, and phases start without the user. A child thread's typed prompt starts the phase instead.
+- **execute invocable by the model, so that Autopilot could call it as a skill:** every description is always in context, and phases start without the user. A child agent's typed prompt starts the phase instead.
 - **A second, cloud autopilot skill:** no session runs in the cloud.
 - **The model fetches facts with tool calls:** it can skip a fact or fetch it a different way, and it uses more turns and context.
 - **A called `reflect` skill:** one more skill body for a step with one question and no reusable discipline.
@@ -44,5 +44,5 @@ status: active
 
 ## Consequences
 - Each new fact that a skill needs, needs a script, and each script needs a pre-approval line.
-- The model cannot start a Build phase on its own. Autopilot can start one, through a child thread whose prompt types the skill, and only once you created its scheduled task ([ADR-008](ADR-008-autopilot-builds-ready-issues-unattended.md)).
+- The model cannot start a Build phase on its own. Autopilot can start one, through a child agent whose prompt types the skill, and only once you created its schedule ([ADR-008](ADR-008-autopilot-builds-ready-issues-unattended.md)).
 - Scripted facts work in Remote Control sessions.
