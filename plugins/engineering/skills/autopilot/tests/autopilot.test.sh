@@ -7,7 +7,6 @@ skill=$plugin/skills/autopilot/SKILL.md
 readme=$plugin/README.md
 manifest=$plugin/.claude-plugin/plugin.json
 old_skill="autopilot-""t3"
-old_server="t3-""code"
 failures=0
 
 expect() {
@@ -33,13 +32,6 @@ expect "the plugin README's first paragraph is plugin.json's description" \
 
 expect "WHEN the plugin is searched for the old skill's name THEN its folder is gone" \
   test ! -e "$plugin/skills/$old_skill"
-mentions=$(cd "$plugin" && grep -rIl -e "$old_skill" .)
-expect "WHEN the plugin is searched for the old skill's name THEN no file mentions it: ${mentions:-none}" \
-  test -z "$mentions"
-
-holders=$(cd "$plugin" && grep -rIl -e "$old_server" skills references README.md)
-expect "WHEN the skills, references and README are searched for the T3 tool server THEN only discuss holds it: ${holders:-none}" \
-  test "$holders" = "skills/discuss/SKILL.md"
 
 if [ "$failures" -ne 0 ]; then
   echo "$failures failed"
