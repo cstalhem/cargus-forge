@@ -69,11 +69,11 @@ _Avoid_: walkthrough, dry run
 **Hand-off**: The one comment with which Autopilot gives the user an issue it cannot go on with or a PR that is ready for review; the comment is its record, so Autopilot writes it once.
 _Avoid_: escalation, notification
 
-**PENDING resume**: A later run of execute that a PENDING verdict schedules in the same T3 Code thread, 10 minutes ahead and at most three in a row; its arguments end with "PENDING resume <k> of 3", which carries the count.
-_Avoid_: retry, poll
+**CI wait**: The time an execute run is idle after a PENDING verdict: execute watches its PR through Paseo and ends its turn, and Paseo wakes the same agent when the checks finish, which then calls verify again.
+_Avoid_: PENDING resume, retry, poll
 
-**T3 Code thread**: A Claude session that T3 Code starts on its always-on host; the one place the plugin's skills are built to run, whose scheduled tasks give execute its PENDING resume and Autopilot its hourly run.
-_Avoid_: T3 session
+**Paseo agent**: A Claude session that Paseo starts on its always-on host; the one place the plugin's skills are built to run, whose schedule gives Autopilot its hourly run and whose PR watch wakes execute when CI finishes.
+_Avoid_: thread, T3 Code thread
 
 **Anneal**: A typed run of `/engineering:anneal` that has agents study the whole repo by area and check each finding, then turns each confirmed finding into a fix sub-issue under one umbrella issue or into a request, bold rewrites included, with the rule that would have made each fix unneeded; it changes no code itself.
 _Avoid_: sweep, simplifier, audit, job

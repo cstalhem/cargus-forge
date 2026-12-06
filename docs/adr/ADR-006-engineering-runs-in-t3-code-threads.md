@@ -1,17 +1,17 @@
 ---
 adr: 006
-title: Engineering runs in T3 Code threads on one host
+title: Engineering runs in Paseo agents on one host
 status: active
 ---
 
-# ADR-006: Engineering runs in T3 Code threads on one host
+# ADR-006: Engineering runs in Paseo agents on one host
 
-- **Decision:** Every engineering skill runs in a T3 Code thread on one always-on host. Skills reach GitHub through `gh`, by the simplest command for each operation, create each issue branch and feature branch with `gh issue develop`, linked to its issue, and find a branch through that link, or, when GitHub has dropped the link, as the head branch of each open PR from this repo, by a trusted author, that closes the issue and whose head branch starts with `<n>-`. One command in `references/rules.md` reads both, and `status.sh` applies the same check in its issues query.
+- **Decision:** Every engineering skill runs in a Paseo agent on one always-on host, and execute waits for CI through Paseo's PR watch. Skills reach GitHub through `gh`, by the simplest command for each operation, create each issue branch and feature branch with `gh issue develop`, linked to its issue, and find a branch through that link, or, when GitHub has dropped the link, as the head branch of each open PR from this repo, by a trusted author, that closes the issue and whose head branch starts with `<n>-`. One command in `references/rules.md` reads both, and `status.sh` applies the same check in its issues query.
 - **Builds on:** [ADR-001](ADR-001-github-is-the-work-state-store.md), [ADR-002](ADR-002-feature-branch-per-umbrella.md)
-- **Records:** #78 D1, D5, D7 and D9 to D16. D2, D3, D4, D6 and D10 are replaced (see Rejected alternatives). Also #144 D1, #181 D3, #185 D1 and D2, #233 D4, #265 D2, #292 D2, #368 D2, D4 to D7, D9, D16 and D17, and #388 D1 to D3 and D5.
+- **Records:** #78 D1, D5, D7 and D9 to D16. D2, D3, D4, D6 and D10 are replaced (see Rejected alternatives). Also #144 D1, #181 D3, #185 D1 and D2, #233 D4, #265 D2, #292 D2, #368 D2, D4 to D7, D9, D16 and D17, and #388 D1 to D3 and D5, and #501 D10, which replaces #233 D4 and #265 D2.
 
 ## Details
-- **One surface:** a T3 Code thread, started on an always-on host that the phone and the laptop both reach. A plain `claude` session still runs each skill. Only execute's PENDING resume and Autopilot stop there, when the `schedule_task` tool or a T3 tool cannot be loaded.
+- **One surface:** a Paseo agent, started on an always-on host that the phone and the laptop both reach. A plain `claude` session still runs each skill. Only execute's CI wait and Autopilot stop there, when a Paseo tool cannot be loaded.
 - **Each operation has one command** (#368 D5): whichever of a `gh api` REST call, a GraphQL call or a `gh issue` or `gh pr` command is simplest, and no skill gives one operation two commands.
 - **Reads** go through `gh api` REST: `issues/<n>`, `/parent`, `/sub_issues`, `/dependencies/blocked_by`, `pulls/<n>` and `pulls?base=<base>` (D1).
 - **Lists** are read with `gh api --paginate` (#368 D7). Each list path passes `per_page=100`, to read fewer pages, and a `--jq` filter runs once for each page. `read_list` in `scripts/lib.sh` makes one `--paginate --slurp` call and joins the pages with `jq add`.
@@ -30,7 +30,7 @@ status: active
 - **A single issue that becomes an umbrella** keeps its work so far as the start of the feature branch (D13). If the issue's own linked branch exists, slice makes it the feature branch. If not, slice creates the feature branch from the current branch's head, not `main`. Its plan lists those commits, so you can drop them. slice treats a detached `HEAD` with no commits beyond `main` as no work so far, and creates the feature branch from `main`. It stops and asks if a detached `HEAD` holds commits (#185).
 - **Checks:** ship runs `gh pr checks <pr> --watch` and shows the result (D7).
   - verify reads the PR's check runs through `commits/<sha>/check-runs` once in PR scope, after its grading agent returns, and does not wait either (#144 D1). A failed run fails the verdict, and a pending run gives a PENDING verdict that keeps the PR a draft.
-  - **A PENDING verdict in a T3 Code thread** makes execute schedule its own resume, in 10 minutes, at most three times (#233 D4, #265 D2). It loads the `schedule_task` tool and uses a task with a `once` schedule and `bindToCurrentThread` true, and execute stops when the tool cannot be loaded or the host has no `once` schedule (T3 Code v0.1.7, or a nightly from 2026-11-01 on). The thread is idle between checks. The scheduled message runs execute again on the same branch, with a `PENDING resume <k> of 3` suffix that carries the count, and that run calls verify again. After the third resume, or when the task cannot be scheduled, execute stops and you run it again once CI has finished. An unattended Build ([ADR-008](ADR-008-autopilot-builds-ready-issues-unattended.md)) needs the resume, because no one is there to run execute again. A spent `once` task stays in T3's scheduled tasks list until T3 deletes it with its thread, and execute deletes none.
+  - **A PENDING verdict** starts execute's CI wait (#501 D10). execute loads Paseo's PR watch, calls `subscribe_change_request` with the PR's URL and ends its turn, with no timer and no count. The agent is idle until Paseo wakes it with an update of the PR. execute then reads the check runs of the PR's head commit: while one is pending it ends its turn again, and once every one has completed it stops the watch and calls verify again. It reads the check runs once right after it sets the watch too, because the checks can finish before the watch is set, and it stops the watch before verify so that verify's own comment wakes no one. When the watch cannot be loaded or its call fails, execute stops and you run it again once CI has finished. An unattended Build ([ADR-008](ADR-008-autopilot-builds-ready-issues-unattended.md)) needs the CI wait, because no one is there to run execute again. An agent that is archived takes its watch with it.
 
 ## Rejected alternatives
 - **Claude Code cloud sessions, as the main surface or as an option** (#368 D17): their proxy refuses GraphQL and `git/refs` writes, which forces a REST-only rule and a workaround for each refusal.
@@ -43,13 +43,15 @@ status: active
 - **Create a branch with `git push` and find it by its `<n>-*` name** (#78 D4, #181 D5, replaced by #368 D9 and D17): a branch with a matching name is taken for the issue's, and the issue page shows no branch.
 - **A line in the umbrella body that names the feature branch:** it is hand-written state (ADR-001), and `formats.md` allows no extra section.
 - **Stop and ask the user to run execute again on a PENDING verdict:** a step with no decision in it, which an unattended Build cannot take.
-- **Wait for CI inside a T3 Code thread:** the thread stays working for the whole CI run, and Autopilot starts nothing meanwhile.
+- **T3 Code threads as the one surface** (#368, replaced by #501 D10): Paseo is a better system, with more flexibility and features that suit the user's purposes better.
+- **A one-time timed message 10 minutes ahead, at most three times, that runs execute again** (#233 D4, #265 D2, replaced by #501 D10): an arbitrary wait, where the watch wakes the agent when the checks finish.
+- **Wait for CI inside the agent's turn:** the agent stays working for the whole CI run, and Autopilot starts nothing meanwhile.
 - **A REST or GraphQL upload for a mockup's PNG** (#480 D10): neither API has one.
 - **A shared script that the skills and `status.sh` call to find an issue's branch** (#388): one command already gives the fact, and `status.sh` would need a call for each issue.
 - **Find a branch through its link only** (#388): GitHub drops the link once an open PR closes the issue, so verify and ship stop on every re-run after the final PR opens, and Autopilot cannot find the final PR.
 - **Skip the closing-PR fallback for an issue with a parent, instead of checking the `<n>-` prefix** (#388): it misses a PR that closes several single issues.
 - **A fix for sub-issue branches** (#388): GitHub records no closing PR for a PR into a feature branch, so a sub-issue's link holds.
-- **An interval scheduled task that the resumed run deletes, for the PENDING resume:** a missed delete fires it every 10 minutes forever, and the resume count cannot stop it.
+- **A repeating timed message that the woken run deletes:** a missed delete fires it every 10 minutes forever, and no count can stop it.
 
 ## Consequences
 - discuss, slice, execute, verify and ship work the same from the desktop, the laptop and the phone, because each reaches the one host.
@@ -57,4 +59,5 @@ status: active
 - Every blocker is a GitHub link, so the Blocked icon shows for it.
 - Each issue branch and feature branch is linked to its issue, and the issue page shows it under Development. A `<n>-*` branch created with `git push` has no link, so no skill takes it unless an open PR from this repo, by a trusted author, closes the issue from it.
 - A deleted feature branch loses its link, so execute, verify and ship stop with a reason, because no branch is linked.
-- execute waits for CI by sleeping: it wakes up to three times, 10 minutes apart, and a CI run longer than that still ends in a stop.
+- execute's CI wait has no time limit: a CI run of any length ends in a new verify, and the agent costs nothing while it is idle.
+- The CI wait rests on the unchecked assumption that Paseo's PR watch wakes the agent on a failed check as it does on passed checks (#501 D14). If it does not, a failed check leaves execute idle until you run it again.

@@ -9,8 +9,6 @@ allowed-tools:
   - Bash(cat docs/glossary.md 2>/dev/null || printf '\342\200\213')
   - Edit(.claude/rules/*)
   - Edit(.claude/skills/*)
-  - Bash(date -u -d '+10 minutes' +%Y-%m-%dT%H:%M:%SZ)
-  - Bash(date -u -v+10M +%Y-%m-%dT%H:%M:%SZ)
   - Bash(gh api -X POST repos/{owner}/{repo}/issues/* -f 'labels[]=engineering:needs-discussion')
   - Bash(gh api -X DELETE repos/{owner}/{repo}/issues/*/labels/engineering:shaped)
   - Bash(gh api repos/{owner}/{repo}/issues/* --jq '[.labels[].name]')
@@ -25,7 +23,6 @@ Issue: $ARGUMENTS
 - Use the session's worktree. Do not make a second one, and do not move or rename its directory, because that breaks the running session.
 - Run plain git commands, one at a time, in the current directory: no `cd … &&` and no `git -C`. Claude Code blocks git commands that it cannot confirm stay inside the worktree.
 - Mark each stop as the rules say: the last reply opens with `execute #<n>: stopped on a question` or `execute #<n>: stopped: <reason>`.
-- The arguments are `#<n>`, with a `PENDING resume <k> of 3` suffix when step 7 of an earlier run in this session scheduled this run with `schedule_task`. The suffix changes nothing before step 6.
 - Deviations:
   1. A bug in the way of the issue: fix it, with at most one test for that bug, and name the fix in the PR.
   2. A missing guard that the issue needs: add it, and name it in the PR.
@@ -68,10 +65,11 @@ Issue: $ARGUMENTS
 6. **PR.** Run `git push -u origin <branch>`. Step 3's lookup after this push gives the branch's draft PR `<pr>`, found or opened. Rewrite its title and body with `gh api -X PATCH repos/{owner}/{repo}/pulls/<pr> -f title="<issue title>" -F body=@<path>`. Write the body to a file as the rules say. Read the PR back with `gh api repos/{owner}/{repo}/pulls/<pr>`, and stop if its base is not `<base>`, it is not a draft, or its title or body is not the one you wrote. Write the body in the PR body format of `formats.md`, with each scenario's red record from step 3.
 7. **Hand off.** Call the Skill tool with `engineering:verify` and the PR number.
    - **FAIL:** fix each gap and each failed check that its report names, and go back to step 4. If it fails a second time, stop and ask.
-   - **PENDING:** name each pending check. A PENDING verdict does not count as one of the two failures. Then, the first that applies:
-     - **A resume left:** the arguments carry no `PENDING resume <k> of 3` or carry one with `<k>` below 3; `<k>` is 0 when they carry none. Schedule a run 10 minutes ahead with the title `execute #<n>: PENDING resume <k+1> of 3` and the prompt `/engineering:execute #<n> PENDING resume <k+1> of 3`, as below. Once it is scheduled, say that the run resumes itself in 10 minutes, and end the turn. The prompt starts a run in this thread that resumes on this branch and calls verify again, and its arguments carry the count, so at most three resumes follow one PENDING verdict after another.
-       - Load the `schedule_task` tool with the `ToolSearch` tool, query `select:mcp__t3-code__schedule_task`. Run `date -u -d '+10 minutes' +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -v+10M +%Y-%m-%dT%H:%M:%SZ`, which prints the time 10 minutes ahead with GNU `date` or, failing that, BSD `date`. Call `schedule_task` with that title, that prompt, `schedule` `{"type": "once", "runAt": "<that time>"}` and `bindToCurrentThread` true. Check its result: it must show a `once` schedule with a `nextRunAt`. If the tool cannot be loaded, the call fails, or the result does not, stop as in the next bullet and say that the session needs a T3 Code build with one-time scheduled tasks (v0.1.7, or a nightly from 2026-11-01 on). The spent task stays in T3's scheduled tasks list until T3 deletes it with its thread: delete none.
-     - **Otherwise** (`schedule_task` could not be loaded or failed, or the third resume got PENDING): stop. Tell the user to run `/engineering:execute #<n>` again once CI has finished. That run resumes on this branch and calls verify again.
+   - **PENDING:** name each pending check. A PENDING verdict does not count as one of the two failures. Then start the CI wait, with no timer and no count:
+     1. **Watch.** Load Paseo's PR watch with the `ToolSearch` tool, query `select:mcp__paseo__subscribe_change_request,mcp__paseo__unsubscribe_change_request`, and call `subscribe_change_request` with the PR's `html_url` as `url`. If the tools cannot be loaded or the call fails, stop, and tell the user to run `/engineering:execute #<n>` again once CI has finished. That run resumes on this branch and calls verify again.
+     2. **Read.** Read the PR's `head.sha` with `gh api repos/{owner}/{repo}/pulls/<pr> --jq .head.sha`, and the check runs of that commit as the rules say. Take this step right after the watch is set, because the checks can finish before it is, and again each time Paseo wakes this agent with an update of the PR.
+     3. **A check run is still pending:** say that Paseo wakes this agent when the checks finish, and end the turn. This is no stop, so the reply opens with neither stop line.
+     4. **Every check run has completed**, passed or failed: stop the watch with `unsubscribe_change_request` and the same `url`, so that verify's own comment wakes no one, then call verify again. Its verdict is handled as this step says, and a new PENDING verdict starts a new CI wait.
 
 ## Term and ADR decisions
 execute writes the glossary and `docs/adr/` in the issue's PR. The PR review is the human approval of each entry that no `Term` decision holds. The Glossary section at the end of this skill holds the file as it was when the skill loaded, and step 2 can switch or update the branch after that, so read `docs/glossary.md` and `docs/adr/` on the issue branch, if they exist, before you judge that no entry covers a name, before you write an entry and before you write an ADR.
