@@ -93,3 +93,9 @@ _Avoid_: test case, unit test
 
 **Setup umbrella**: The umbrella issue that setup writes after a yes; each of its sub-issues is one step that the repo needs before the plugin can work in it, and its notes list the repo settings that you change yourself.
 _Avoid_: conversion issue
+
+**Critic**: The fresh agent that discuss starts on each round before the user sees it; from the request, the round and the owner profile it settles the points the profile decides, challenges a recommendation the profile contradicts, and leaves taste, intent, scope and outside facts to the user.
+_Avoid_: reviewer, stand-in, discusser
+
+**Owner profile**: The file `references/owner-profile.md` in the engineering plugin, which lists how the plugin's owner decides, as numbered principles, and which answers always stay with the owner; discuss and the Critic read it.
+_Avoid_: persona, preferences
