@@ -15,6 +15,7 @@ Umbrella issue: $ARGUMENTS
 - Merge `main` into the feature branch. Never rebase it, because sub-issue branches and worktrees are based on it.
 - Run plain git commands, one at a time, in the current directory: no `cd … &&` and no `git -C`.
 - Do not merge the final PR. The user merges it.
+- Mark each stop as the rules say: the last reply opens with `ship #<n>: stopped on a question` or `ship #<n>: stopped: <reason>`.
 
 ## Steps
 1. **Load.** Read `${CLAUDE_PLUGIN_ROOT}/references/formats.md`, `${CLAUDE_PLUGIN_ROOT}/references/issue-tracker.md` and `docs/agents/commands.md`. Use the bare number, without `#`, in commands. Run `gh api repos/{owner}/{repo}/issues/<n>` and `gh api --paginate 'repos/{owner}/{repo}/issues/<n>/sub_issues?per_page=100'`. Stop if the issue has no `## Goal` section. The feature branch is the one that the command that the rules give for finding an issue's branch prints. Stop if it prints none, or more than one.
