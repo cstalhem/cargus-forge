@@ -16,3 +16,4 @@
 - A question states the situation, then the recommended answer and what it does in practice, then why. One idea per sentence, with a trade-off as "The trade-off: …".
 - Name a thing by what it does, not by a step number, a tool or function name or quoted skill text, unless the user needs the exact text.
 - Supporting detail, such as a trace, a checked fact with its output or the exact text of a decision, comes after the questions and never inside one.
+- A skill whose own rules say that it marks its stops opens the last reply of a turn that stops with one fixed line, its own name and issue number then `: stopped on a question` when it stops to ask the user, followed by the question with its recommended answer, or `: stopped: <reason>` when it cannot go on, with the reason in a few words. A turn that ends for any other reason opens with neither line, so that another agent can tell a stop from a turn that only ended.

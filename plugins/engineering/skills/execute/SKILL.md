@@ -24,6 +24,7 @@ Issue: $ARGUMENTS
 !`cat "${CLAUDE_PLUGIN_ROOT}/references/rules.md"`
 - Use the session's worktree. Do not make a second one, and do not move or rename its directory, because that breaks the running session.
 - Run plain git commands, one at a time, in the current directory: no `cd … &&` and no `git -C`. Claude Code blocks git commands that it cannot confirm stay inside the worktree.
+- Mark each stop as the rules say: the last reply opens with `execute #<n>: stopped on a question` or `execute #<n>: stopped: <reason>`.
 - The arguments are `#<n>`, with a `PENDING resume <k> of 3` suffix when step 7 of an earlier run in this session scheduled this run with `schedule_task`. The suffix changes nothing before step 6.
 - Deviations:
   1. A bug in the way of the issue: fix it, with at most one test for that bug, and name the fix in the PR.
