@@ -6,8 +6,8 @@ status: active
 
 # ADR-007: Question, delete and simplify before speeding up or automating
 
-- **Decision:** The engineering plugin follows five principles, in this order, in its own design and in the process it runs. discuss applies them to every request in its challenge round, which opens with what is wrong today, what the user asked for and what stays the same, and never replaces what the user asked for without asking. In its design recommendations it applies delete and simplify to each part that keeps state, leads each recommendation with the cheapest option that could work and names the heavier design as its fallback, with its upkeep cost, and states a point with one sensible answer as a default instead of asking it. Before its first round it reads the official docs of any external tool the request touches and the open issues and PRs, and the challenge says whether the tool already does what the request asks and lists each overlapping issue and PR.
-- **Source:** [#181](https://github.com/cstalhem/cargus-forge/issues/181), [#243](https://github.com/cstalhem/cargus-forge/issues/243), [#352](https://github.com/cstalhem/cargus-forge/issues/352), [#480](https://github.com/cstalhem/cargus-forge/issues/480)
+- **Decision:** The engineering plugin follows five principles, in this order, in its own design and in the process it runs. discuss applies them to every request in its challenge round, which opens with what is wrong today, what the user asked for and what stays the same, and never replaces what the user asked for without asking. In its design recommendations it applies delete and simplify to each part that keeps state, leads each recommendation with the cheapest option that could work and names the heavier design as its fallback, with its upkeep cost, and states a point with one sensible answer as a default instead of asking it. Before its first round it reads the official docs of any external tool the request touches and the open issues and PRs, and the challenge says whether the tool already does what the request asks and lists each overlapping issue and PR. Before discuss shows a round, a Critic, a fresh Opus agent that gets the request, the round, the decisions so far and the owner profile, settles each point the profile decides, challenges each recommendation the profile contradicts and leaves taste, intent, scope and outside facts to the user; discuss shows each settled point as one line that the user can override, after at most two passes.
+- **Source:** [#181](https://github.com/cstalhem/cargus-forge/issues/181), [#243](https://github.com/cstalhem/cargus-forge/issues/243), [#352](https://github.com/cstalhem/cargus-forge/issues/352), [#480](https://github.com/cstalhem/cargus-forge/issues/480), [#512](https://github.com/cstalhem/cargus-forge/issues/512)
 
 ## Details
 - **The principles, in order:**
@@ -24,6 +24,11 @@ status: active
 - **Smallest first:** each design recommendation leads with the cheapest option that could work, such as a one-line instruction, the framework's default or a deletion, and names the heavier design as the fallback, with its upkeep cost.
 - **Defaults:** a point with one sensible answer is not a question. The round states it as one line, `Default: <answer>, because <why>`, before the numbered questions; "yes" accepts it, and the user can override it as they would a question.
 - **Research before the first round:** discuss's Load step reads the official docs for the version in use of any external tool, framework or platform that the request touches, and lists the open issues and PRs that overlap it. Only discuss reads docs and the web; execute and verify build from the finished issue. Discuss checks each fact that a read-only command, a docs lookup or a throwaway test can settle, the request's own premise included, so a fact is asked as unchecked only when none of them can settle it. It stops each process and deletes each file that these checks left before the hand-off.
+- **The owner profile** is `references/owner-profile.md` in the plugin: twelve numbered principles for how the owner decides, and the line on what the owner always keeps. discuss reads it when it loads, and its recommendations follow it. It changes only through an issue and a PR.
+- **The Critic** is one general-purpose agent on Opus, never a fork, that discuss starts on each round before it shows it. Its task is in `skills/discuss/briefs/critic.md`. It may read the repo and run any check that changes nothing, and it writes nothing to the repo or to GitHub.
+- **One verdict for each question:** `settle: <answer>` or `challenge: <what is wrong>`, each with the principle's number, or `owner: <why>`. Then the Critic lists what the round missed, and each answer of the user to the previous round that goes against the profile, which the next round shows.
+- **What discuss does with a verdict:** a settled point becomes one line, `Settled: <answer>, because <principle>`, before the numbered questions; "yes" accepts it, and the user can override it as they would a question. A challenge changes the recommendation or runs the missing check, and when discuss disagrees the point stays a question that gives both views. A point that is taste (looks, names, wording), what the user wants, how big the scope is, a fact from outside the repo or the yes to the draft is the owner's, and stays a question.
+- **At most two passes:** a round that changed after the Critic's first pass gets one more Critic, and never a third. The pass count and the settled lines are kept nowhere but the chat.
 - **Only discuss challenges.** slice, execute and verify take the shaped issue as it is.
 - **The plugin applies them to itself:** #181 runs the plugin's own skills through the challenge.
 
@@ -39,10 +44,17 @@ status: active
 - **A separate research phase ([#200](https://github.com/cstalhem/cargus-forge/issues/200)):** a second phase for reading that discuss's Load step already does.
 - **Check facts only after designing:** in 8 sessions the research that the user forced changed the design, so a design made before the check is made twice.
 - **A needs check on each part a recommendation adds:** 24 incidents of more machinery than needed happened with it in place, because it asks for a reason to add a part and not for the cheapest option first.
-- **A fresh-context reviewer of discuss's draft ([#277](https://github.com/cstalhem/cargus-forge/issues/277)):** one more agent on every run; parked until plain rounds fail.
+- **A fresh reviewer once, on the finished draft ([#277](https://github.com/cstalhem/cargus-forge/issues/277)):** a flaw found after the user accepted the design costs a reversal, and the Critic reads each round instead.
+- **A typed skill that runs discuss as a child:** a second skill, a child thread and a report format to keep up, for the same back-and-forth.
+- **A stand-in that answers every question:** since #498 nearly all answers that were not a plain yes were taste, intent or outside facts.
+- **Settled points hidden from the user:** 2 of 12 settled answers in a replay of six past rounds were wrong.
+- **The profile in the user's home folder:** no history and no review of a change.
+- **A profile that updates itself from chats:** a second part that runs, with no shown need.
 - **The principles in `references/rules.md`:** every skill injects it, and only discuss designs or asks.
 - **The principles in the memory directory:** it is not in the repo, ships with no plugin and vanishes with a cloud container ([ADR-009](ADR-009-conventions-are-claude-code-rules.md)).
 
 ## Consequences
 - Every discuss run has one more round. It is one line, `Challenge: nothing to cut`, when every verdict is keep.
+- Every round costs one Opus agent before the user sees it, and two when the first pass changed the round.
+- A settled line can be wrong, so the user reads each one; the replay behind the Critic used rounds the profile was written from, so how well it sorts a new round is unchecked.
 - The challenge is checked by reading discuss's output, not by a test: the issue's verify command proves only that the text is there.
