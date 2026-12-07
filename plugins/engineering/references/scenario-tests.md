@@ -22,4 +22,4 @@ These make a test pass without proving the code:
 - a retry;
 - a raised timeout;
 - a skipped test;
-- an existing test removed or loosened with no scenario that changes its behaviour.
+- an existing test removed or loosened with no scenario that changes its behaviour and no `D<n> · Delete:` decision that removes the part it tests.
