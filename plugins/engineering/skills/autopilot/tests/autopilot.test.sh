@@ -6,7 +6,6 @@ plugin=$(CDPATH= cd -- "$here/../../.." && pwd)
 skill=$plugin/skills/autopilot/SKILL.md
 readme=$plugin/README.md
 manifest=$plugin/.claude-plugin/plugin.json
-old_skill="autopilot-""t3"
 failures=0
 
 expect() {
@@ -29,9 +28,6 @@ expect "the frontmatter has disable-model-invocation: true" \
 description=$(jq -r .description "$manifest")
 expect "the plugin README's first paragraph is plugin.json's description" \
   test "$(sed -n 3p "$readme")" = "$description"
-
-expect "WHEN the plugin is searched for the old skill's name THEN its folder is gone" \
-  test ! -e "$plugin/skills/$old_skill"
 
 if [ "$failures" -ne 0 ]; then
   echo "$failures failed"

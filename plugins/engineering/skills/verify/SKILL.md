@@ -42,7 +42,7 @@ Target: $ARGUMENTS
      - the test asserts only a call;
      - its line gives a no-test reason that is not one of the four, or that does not fit the scenario.
      In umbrella scope, a scenario has no Tested check.
-   - **Test integrity** (PR scope only): grade one `Test integrity` row, with no Exists, Substantive, Wired or Tested checks. Read `gh pr diff <pr>` for each fake-green move that `scenario-tests.md` lists. An existing test that the PR removes or loosens is a move only when no scenario of the issue changes that behaviour. The Grade is PASS when the diff holds no move, and FAIL otherwise. Its gaps name the `file:line` and the move.
+   - **Test integrity** (PR scope only): grade one `Test integrity` row, with no Exists, Substantive, Wired or Tested checks. Read `gh pr diff <pr>` for each fake-green move that `scenario-tests.md` lists. An existing test that the PR removes or loosens is a move only when no scenario of the issue changes that behaviour and no `D<n> · Delete:` decision of the issue, a `## Decisions` line that starts `D<n> · Delete:`, removes the part it tests. The Grade is PASS when the diff holds no move, and FAIL otherwise. Its gaps name the `file:line` and the move.
    - Grade one row for each `Term` decision and each `ADR` decision, a `## Decisions` line that starts `D<n> · Term:` or `D<n> · ADR:`. In PR scope, take the issue's own decisions, and each `#<umbrella> D<n>` line of the issue whose decision in the umbrella is a `Term` or an `ADR` decision, read with `gh api repos/{owner}/{repo}/issues/<umbrella>`. In umbrella scope, take the umbrella's own decisions.
    - A `Term` row is named `Term: <Term>`. Grade it by reading `git show <sha>:docs/glossary.md`:
      - **Exists:** the file has an entry for the term, a line that starts `**<Term>**:`.
@@ -88,7 +88,7 @@ Target: $ARGUMENTS
 4. **Checks.** Start this step only after the agent has returned, so the checks are read as late as possible.
    - **PR scope:** read the check runs on the SHA from step 2 once, as the rules say, and do not wait for them. A completed run passed if its `conclusion` is `success`, `neutral` or `skipped`, and failed otherwise.
    - **Umbrella scope:** read no check runs. ship reads the final PR's checks.
-   - **Verdict:** FAIL if the "Checked at" line counts a row that does not pass or a check run failed; else PENDING if a check run is pending; else PASS. The merge risk is graded on every run and sets no verdict.
+   - **Verdict:** FAIL if the "Checked at" line counts a row or a command that does not pass, or a check run failed; else PENDING if a check run is pending; else PASS. The merge risk is graded on every run and sets no verdict.
    - In the agent's heading, replace `<VERDICT>` with `PASS`, `FAIL` or `PENDING`. In PR scope, also:
      - make the "Checked at" line `Checked at `<sha>`: <p> of <n> rows, <p> of <n> commands and <p> of <n> check runs pass.`;
      - add each check run that failed, as `<name> failed (<html_url>)`, and each that is pending, as `<name> pending`, to the `Failed or pending:` line, and add that line, and `### Gaps` above it, when the report has none.
