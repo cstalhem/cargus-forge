@@ -6,12 +6,12 @@ status: active
 
 # ADR-001: GitHub is the only store of work state
 
-- **Decision:** The engineering plugin keeps work state only in GitHub issues, PRs and git. An issue is shaped only while it carries `engineering:shaped`, which discuss, slice and anneal add in their write step and `status.sh` reads; `engineering:needs-discussion` marks a shaped issue that was sent back, `engineering:umbrella` is a display label, and build states stay derived from links, branches and PRs. It derives each build status from facts that GitHub and git record: an issue's links, branches and PRs, and the author of each issue and PR, which must be a trusted author for the item to count ([ADR-011](ADR-011-build-acts-only-on-trusted-authors.md)). Skills reach GitHub through `gh`, by the simplest command for each operation, and work resumes from any device that reaches the Paseo host ([ADR-006](ADR-006-engineering-runs-in-t3-code-threads.md)). `status.sh` reads each open issue's labels, parent, sub-issues, blockers, linked branches and closing PRs, and the PRs, through GraphQL queries that page with the query's cursor, so it makes no REST call for each issue.
+- **Decision:** The engineering plugin keeps work state only in GitHub issues, PRs and git. An issue is shaped only while it carries `engineering:shaped`, which discuss, slice and anneal add in their write step and `status.sh` reads; `engineering:needs-discussion` marks a shaped issue that was sent back, `engineering:umbrella` is a display label, and build states stay derived from links, branches and PRs. It derives each build status from facts that GitHub and git record: an issue's links, branches and PRs, and the author of each issue and PR, which must be a trusted author for the item to count ([ADR-011](ADR-011-build-acts-only-on-trusted-authors.md)). Skills reach GitHub through `gh`, by the simplest command for each operation, and work resumes from any device that reaches the Paseo host ([ADR-006](ADR-006-engineering-runs-in-paseo-agents.md)). `status.sh` reads each open issue's labels, parent, sub-issues, blockers, linked branches and closing PRs, and the PRs, through GraphQL queries that page with the query's cursor, so it makes no REST call for each issue.
 - **Source:** [#390](https://github.com/cstalhem/cargus-forge/issues/390)
 
 ## Details
 - The **umbrella issue** is the one record of a feature: goal, scenarios, decisions, out of scope. Shape writes it once. It has no progress section.
-- A **sub-issue** is one session of work. A GitHub parent link holds its place under the umbrella. Its blockers are GitHub "blocked by" links, which slice sets through REST. Its body lists neither its parent nor its blockers, so no text copies a link ([ADR-006](ADR-006-engineering-runs-in-t3-code-threads.md)).
+- A **sub-issue** is one session of work. A GitHub parent link holds its place under the umbrella. Its blockers are GitHub "blocked by" links, which slice sets through REST. Its body lists neither its parent nor its blockers, so no text copies a link ([ADR-006](ADR-006-engineering-runs-in-paseo-agents.md)).
 - **Facts decide the status.** A script (`status.sh`) works out the status of each open issue for `next`, the first of these that applies:
   - request, first: the issue's author is not a trusted author, whatever its body says, or the issue does not carry `engineering:shaped`. A PR whose author is not a trusted author names no issue, so it gives no fact ([ADR-011](ADR-011-build-acts-only-on-trusted-authors.md));
   - umbrella: the body has a `## Goal` section. Its feature branch is a branch of the issue, so this comes before the branch fact;
@@ -27,7 +27,7 @@ status: active
 - **No label write waits for the user.** Each skill's `allowed-tools` pre-approves exactly its label calls. A failed write, or a read-back without the label, shows its error and the skill goes on to its hand-off, so a missing label leaves one issue a request, and discuss can shape it again.
 - GitHub creates a label that a repo lacks, in grey, on first use, and no skill sets a colour.
 - **A merged sub-issue is closed.** A workflow closes it when its PR merges into the feature branch ([ADR-002](ADR-002-feature-branch-per-umbrella.md)), so "merged" needs no other record.
-- GitHub already shows blocked issues (a Blocked icon and the `is:blocked` filter) and closed issues. slice sets every blocker as a link, so the Blocked icon shows for each one ([ADR-006](ADR-006-engineering-runs-in-t3-code-threads.md)).
+- GitHub already shows blocked issues (a Blocked icon and the `is:blocked` filter) and closed issues. slice sets every blocker as a link, so the Blocked icon shows for each one ([ADR-006](ADR-006-engineering-runs-in-paseo-agents.md)).
 - The plugin's contract for branches, merging and PRs is in its `references/issue-tracker.md`, and it takes `main` as the default branch. A repo's only profile file is `docs/agents/commands.md`, with its commands. The contract stays in the plugin, so a plugin update reaches every repo.
 
 ## Rejected alternatives
@@ -51,10 +51,10 @@ status: active
 - **A fix for sub-issue branches** (#388): GitHub records no closing PR for a PR into a feature branch, so a sub-issue's link holds.
 
 ## Consequences
-- Each repo must be on GitHub. Skills reach issues, PRs, parent, sub-issue and dependency data through `gh`, by the simplest command for each operation ([ADR-006](ADR-006-engineering-runs-in-t3-code-threads.md)).
+- Each repo must be on GitHub. Skills reach issues, PRs, parent, sub-issue and dependency data through `gh`, by the simplest command for each operation ([ADR-006](ADR-006-engineering-runs-in-paseo-agents.md)).
 - A different tracker needs a new tracker profile and a new status script.
 - A repo that used the retired labels (`status:ready`, `status:in-progress`, `status:needs-review`, `umbrella`) keeps them until its owner deletes them by hand; no script or skill reads them.
 - An open issue that is not labelled `engineering:shaped` is a request, so an issue shaped before the label existed needs the label added by hand or a new discuss run.
 - Work can resume from any device that reaches the Paseo host, including a phone.
 - The Blocked icon shows in the GitHub web issue list, but not in the GitHub mobile app.
-- `status.sh` reads blockers from each issue's `blockedBy` connection and its branches from the `linkedBranches` connection, and from the `closedByPullRequestsReferences` connection when there is no link ([ADR-006](ADR-006-engineering-runs-in-t3-code-threads.md)), in the one query that reads the open issues. GitHub's search API did not return `is:blocked` results. Its list of merged remote branches, which the user reads to clean up, is still read by the `<n>-` name.
+- `status.sh` reads blockers from each issue's `blockedBy` connection and its branches from the `linkedBranches` connection, and from the `closedByPullRequestsReferences` connection when there is no link ([ADR-006](ADR-006-engineering-runs-in-paseo-agents.md)), in the one query that reads the open issues. GitHub's search API did not return `is:blocked` results. Its list of merged remote branches, which the user reads to clean up, is still read by the `<n>-` name.
