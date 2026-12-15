@@ -44,7 +44,7 @@ _Avoid_: feature flag, option
 
 **Challenge**: The first round of discuss, which asks whether a request needs to exist and gives each of its requirements, with its source, a verdict of keep, simplify or delete, before any question about how to build it; for a request that automates or delegates work, it also asks where the human boundary lies.
 
-**Gap**: A scenario, `Term` row or `ADR` row that verify grades as failing, with the check that failed (exists, substantive, wired or tested) and why.
+**Gap**: A finding that makes verify fail a PR or a feature branch. A note does not.
 
 **Issue branch**: The branch that holds one issue's work and is the head of its PR: `<n>-<slug>`, created linked to its issue. Skills find it through that link, or, once GitHub drops the link because a PR that closes the issue is open, as that PR's head branch.
 
@@ -82,7 +82,7 @@ _Avoid_: sweep, simplifier, audit, job
 
 **Backing skill**: A skill in a repo's `.claude/skills/` that holds the steps or examples that one or more rules cannot fit in their line; each of those rules ends with `(see skill: <name>)`.
 
-**Merge risk**: The level, low, medium or high, that verify gives a PR or a feature branch beside its verdict, from its ratings of alignment, impact, rollback cost and error detection; it changes no verdict and no merge.
+**Merge risk**: verify's estimate of how likely a change is to go wrong and how much harm that could do: low, medium or high. It does not decide whether the change passes or merges.
 _Avoid_: risk score
 
 **Trusted author**: A GitHub user whose `author_association` on an issue, a PR or a comment is OWNER, MEMBER or COLLABORATOR; the plugin acts only on items by a trusted author, and treats anyone else's as text from outside the repo.
