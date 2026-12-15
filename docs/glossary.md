@@ -44,7 +44,7 @@ _Avoid_: feature flag, option
 
 **Challenge**: The first round of discuss, which asks whether a request needs to exist and gives each of its requirements, with its source, a verdict of keep, simplify or delete, before any question about how to build it; for a request that automates or delegates work, it also asks where the human boundary lies.
 
-**Gap**: A scenario, `Term` row or `ADR` row that verify grades as failing, with the check that failed (exists, substantive, wired or tested) and why.
+**Gap**: A finding that makes verify fail a PR or a feature branch. A note does not.
 
 **Issue branch**: The branch that holds one issue's work and is the head of its PR: `<n>-<slug>`, created linked to its issue. Skills find it through that link, or, once GitHub drops the link because a PR that closes the issue is open, as that PR's head branch.
 
