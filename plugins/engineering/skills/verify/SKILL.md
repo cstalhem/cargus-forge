@@ -49,7 +49,7 @@ Target: $ARGUMENTS
    - **Diff** (both scopes): grade one `Diff` row, with no Exists, Substantive, Wired or Tested checks. Read `gh pr diff <pr>` in PR scope and `git diff origin/main...HEAD` in umbrella scope, with the issue's scenarios and decisions. The row is a gap for each of these, and PASS when none holds:
      - **Defect:** a line the diff changes holds a defect that you show with a concrete input and the wrong result it gives. A suspicion with no input and no wrong result is no gap, and you do not search the diff for bugs beyond this.
      - **Unnamed change:** the diff changes behaviour that neither the issue nor the PR names. In PR scope, the PR names a change in a `## What it delivers` bullet or a `## Deviations` line. In umbrella scope, a merged sub-issue PR names it in those same places, and such a change is a gap only when it goes against a scenario or a decision of the umbrella. A change to text or formatting only is not a behaviour change.
-     - **Against the issue:** the diff goes against a decision of the issue, removes something the issue did not ask to remove, or the issue contradicts itself. Open this gap with `Needs you:` and the question the owner must settle, because only the owner can settle it.
+     - **Against the issue:** the diff goes against a decision of the issue, removes something the issue did not ask to remove, or the issue contradicts itself. Open this gap with `Needs you:` and the question the owner must settle, then its row and why, because only the owner can settle it. The report also repeats that question in a `Needs you` line.
      A defect that was there before the diff, in lines it does not change, and that no scenario of the issue depends on, is a note of kind `existing defect`, not a gap. A `Diff` gap names the `file:line` and, for a defect, the input and the wrong result.
    - Grade one row for each `Term` decision and each `ADR` decision, a `## Decisions` line that starts `D<n> · Term:` or `D<n> · ADR:`. In PR scope, take the issue's own decisions, and each `#<umbrella> D<n>` line of the issue whose decision in the umbrella is a `Term` or an `ADR` decision, read with `gh api repos/{owner}/{repo}/issues/<umbrella>`. In umbrella scope, take the umbrella's own decisions.
    - A `Term` row is named `Term: <Term>`. Grade it by reading `git show <sha>:docs/glossary.md`:
@@ -77,37 +77,45 @@ Target: $ARGUMENTS
      7. Does it change permissions, secrets, CI, hooks, or what an agent may do without asking?
      8. Does it change something a person types or another program reads?
    - The level is high when three or more of questions 1 to 5 are yes, or two of them and any of 6 to 8. It is medium when two of questions 1 to 5 are yes and none of 6 to 8, or fewer than two and any of 6 to 8. It is low otherwise.
-   - A file is prose when it is Markdown or plain text that no program parses for settings. When every changed file is prose, give no level and no answers: the heading reads `merge risk **not judged**`, and the report holds, right after the heading, one line that says the questions cannot judge a text-only change.
-   - A part that passes is shown only as a count; a line of its own is for what fails or is pending. Do not post, push or change files. Return the report in this format:
+   - A file is prose when it is Markdown or plain text that no program parses for settings. When every changed file is prose, give no level and no answers: the heading reads `merge risk **not judged**`, and the `### Merge risk` section in the collapsed part holds one line that says the questions cannot judge a text-only change, and no answers.
+   - The visible part of the report is for what needs action; everything else goes in one collapsed `<details>` section. A part that passes is shown only as a count. Do not post, push or change files. Return the report in this format:
      ```markdown
      ## verify: **<VERDICT>** · merge risk **<level>**
 
-     Checked at `<sha>`: <p> of <n> rows and <p> of <n> commands pass.
-
-     ### Merge risk
-     1. <yes or no>: <place in the diff, for a yes>
-     2. …through 8.
+     Needs you: <the question the owner must settle>
 
      ### Gaps
      - <row> · <check>: <why> (<evidence>)
      Failed or pending: <each command that failed>
 
+     <details>
+     <summary>Checked at `<sha>` · <p> of <n> checks pass · <k> notes · <r> risk answers</summary>
+
      ### Notes
      - <kind> · <row>: <what> (<evidence>)
+
+     ### Merge risk
+     1. <yes or no>: <place in the diff, for a yes>
+     2. …through 8.
+
+     ### Checks
+     <p> of <n> rows and <p> of <n> commands pass.
+     </details>
      ```
-   - Leave `<VERDICT>` in the heading as written. verify fills it in. Fill in `<level>` from the level rule above, or `not judged` for a text-only change, which has no `### Merge risk` section.
-   - The rows are each scenario, each `Term` row, each `ADR` row, the `Rules` row, the `Diff` row and, in PR scope, the `Test integrity` row. A row passes when its checks are all yes; the `Rules` row, the `Diff` row and the `Test integrity` row follow their own bullets above. The commands are the issue's Verify command and each pre-PR check. Count the rows and the commands that pass in the "Checked at" line.
-   - Add `### Gaps` only when a row or a command fails. Write one entry for each row that fails: the row, the check that failed (exists, substantive, wired or tested) and why, with its evidence. A `Rules` gap names the `file:line` and the rule instead of a check, a `Test integrity` gap the `file:line` and the move, and a `Diff` gap what its bullet says. End the section with the `Failed or pending:` line, which lists only the commands that failed, and leave the line out when every command passes. Add `### Notes` after `### Gaps` only when a finding is a note, with one entry for each.
+   - Leave `<VERDICT>` in the heading as written. verify fills it in. Fill in `<level>` from the level rule above, or `not judged` for a text-only change, whose `### Merge risk` section holds its one line and no answers.
+   - The rows are each scenario, each `Term` row, each `ADR` row, the `Rules` row, the `Diff` row and, in PR scope, the `Test integrity` row. A row passes when its checks are all yes; the `Rules` row, the `Diff` row and the `Test integrity` row follow their own bullets above. The commands are the issue's Verify command and each pre-PR check. The checks that the summary counts are the rows and the commands, and in PR scope the check runs. `<k>` is the number of notes and `<r>` is 8, or 0 for a text-only change. Count the rows and the commands that pass in the `### Checks` line.
+   - Add one `Needs you:` line for each gap that opens with `Needs you:`, and no such line otherwise. Add `### Gaps` only when a row or a command fails. Write one entry for each row that fails: the row, the check that failed (exists, substantive, wired or tested) and why, with its evidence. A `Rules` gap names the `file:line` and the rule instead of a check, a `Test integrity` gap the `file:line` and the move, and a `Diff` gap what its bullet says. End the section with the `Failed or pending:` line, which lists only the commands that failed, and leave the line out when every command passes. Add `### Notes` inside the collapsed section only when a finding is a note, with one entry for each; leave out any section of it that would be empty.
+   - A PASS report has no `Needs you:` line and no `### Gaps`, so its visible part is the heading alone.
    - Write the report's own words, such as the gap entries and the places for a yes, by the lines on text for the user. The headings and the lines this format fixes stay as given.
 4. **Checks.** Start this step only after the agent has returned, so the checks are read as late as possible.
    - **PR scope:** read the check runs on the SHA from step 2 once, as the rules say, and do not wait for them. A completed run passed if its `conclusion` is `success`, `neutral` or `skipped`, and failed otherwise.
    - **Umbrella scope:** read no check runs. ship reads the final PR's checks.
-   - **Verdict:** FAIL if the "Checked at" line counts a row or a command that does not pass, or a check run failed; else PENDING if a check run is pending; else PASS. The merge risk sets no verdict.
+   - **Verdict:** FAIL if the `### Checks` line counts a row or a command that does not pass, or a check run failed; else PENDING if a check run is pending; else PASS. The merge risk sets no verdict.
    - In the agent's heading, replace `<VERDICT>` with `PASS`, `FAIL` or `PENDING`. In PR scope, also:
-     - make the "Checked at" line `Checked at `<sha>`: <p> of <n> rows, <p> of <n> commands and <p> of <n> check runs pass.`;
+     - make the `### Checks` line `<p> of <n> rows, <p> of <n> commands and <p> of <n> check runs pass.`, and the count of checks in the `<summary>` line to match;
      - add each check run that failed, as `<name> failed (<html_url>)`, and each that is pending, as `<name> pending`, to the `Failed or pending:` line, and add that line, and `### Gaps` above it, when the report has none.
      Change nothing else in the report.
-   - The report's order is: the heading, the "Checked at" line, `### Merge risk` (left out for a text-only change, whose one line follows the heading), then `### Gaps` (only when a row, a command or a check run fails or is pending), then `### Notes` (only when a finding is a note).
+   - The report's order is: the heading, the `Needs you:` lines, `### Gaps` (only when a row, a command or a check run fails or is pending), then the `<details>` section with `### Notes` (only when a finding is a note), `### Merge risk` and `### Checks`.
 5. **Post.** Write the report from step 4 to a file, as the rules say. In both scopes, run `gh api -X POST repos/{owner}/{repo}/issues/<n>/comments -F body=@<path>`: a PR takes comments on the issues path. Read the comment back with `gh api repos/{owner}/{repo}/issues/comments/<id>`, where `<id>` is the `id` that the post returns. Keep the comment's `html_url` from the post or the read-back, for step 6.
 6. **Result.** Start this step only after the comment from step 5 is posted. If posting failed, stop and say so. Return gaps only to the caller, never notes: they stay in the comment.
    - **PR scope, PASS:** mark PR `<n>` ready as the rules say. The merge risk decides no ready mark, at any level.
