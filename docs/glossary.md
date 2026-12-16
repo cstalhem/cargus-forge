@@ -50,7 +50,7 @@ _Avoid_: feature flag, option
 
 **ADR decision**: A line in an issue's `## Decisions` that tells execute to write a new ADR or edit an existing one in `docs/adr/`, holding the decision and its rejected alternatives.
 
-**Autopilot**: The Build runner, `/engineering:autopilot`, which you start in a Paseo agent and which stays until you archive it: it starts a child agent for each ready issue's execute, one at a time, answers each child's questions, squash-merges each sub-issue PR that verify marked ready, starts ship once an umbrella's sub-issues are done, and hands a child it cannot go on with to you in its own chat. You can type it with one umbrella issue to build only that one.
+**Autopilot**: The Build runner, `/engineering:autopilot`, which you start in a Paseo agent and which stays until you archive it: it starts a child agent for each ready issue's execute, answers each child's questions, squash-merges each sub-issue PR at the commit that verify passed, starts a child that fixes a PR which conflicts, starts ship once an umbrella's sub-issues are done, and asks you in its own chat when it needs you. You can type it with one umbrella issue to build only that one.
 _Avoid_: job, automation, orchestrator, cron job
 
 **Pre-PR check**: A row of a repo's `docs/agents/commands.md` whose task ends with `(pre-PR check)`; execute, verify and ship run it locally, unlike the check runs that CI reports on a PR.
