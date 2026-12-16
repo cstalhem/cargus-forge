@@ -50,7 +50,7 @@ _Avoid_: feature flag, option
 
 **ADR decision**: A line in an issue's `## Decisions` that tells execute to write a new ADR or edit an existing one in `docs/adr/`, holding the decision and its rejected alternatives.
 
-**Autopilot**: The unattended Build runner, `/engineering:autopilot`, which starts a child agent for each ready issue's execute, one at a time, answers each child's questions, squash-merges each sub-issue PR that verify marked ready, starts ship once an umbrella's sub-issues are done, and hands an issue or a ready PR to you with one comment. An hourly Paseo schedule runs it for every ready issue, and you can type it with one umbrella issue to build only that one.
+**Autopilot**: The Build runner, `/engineering:autopilot`, which you start in a Paseo agent and which stays until you archive it: it starts a child agent for each ready issue's execute, one at a time, answers each child's questions, squash-merges each sub-issue PR that verify marked ready, starts ship once an umbrella's sub-issues are done, and hands an issue or a ready PR to you with one comment. You can type it with one umbrella issue to build only that one.
 _Avoid_: job, automation, orchestrator, cron job
 
 **Pre-PR check**: A row of a repo's `docs/agents/commands.md` whose task ends with `(pre-PR check)`; execute, verify and ship run it locally, unlike the check runs that CI reports on a PR.
@@ -72,7 +72,7 @@ _Avoid_: escalation, notification
 **CI wait**: The time an execute run is idle after a PENDING verdict: execute watches its PR through Paseo and ends its turn, and Paseo wakes the same agent when the checks finish, which then calls verify again.
 _Avoid_: PENDING resume, retry, poll
 
-**Paseo agent**: A Claude session that Paseo starts on its always-on host; the one place the plugin's skills are built to run, whose schedule gives Autopilot its hourly run and whose PR watch wakes execute when CI finishes.
+**Paseo agent**: A Claude session that Paseo starts on its always-on host; the one place the plugin's skills are built to run, whose wakes tell Autopilot when a child's turn ends and whose PR watch wakes execute when CI finishes.
 _Avoid_: thread, T3 Code thread
 
 **Anneal**: A typed run of `/engineering:anneal` that has agents study the whole repo by area and check each finding, then turns each confirmed finding into a fix sub-issue under one umbrella issue or into a request, bold rewrites included, with the rule that would have made each fix unneeded; it changes no code itself.
