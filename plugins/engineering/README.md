@@ -124,7 +124,7 @@ A hand-off is a message in the run's own chat, and Autopilot posts no comment on
 | A child stopped for another reason, such as execute sending a single issue back to discuss | `<title> (<agent>)` stopped, with the reason |
 | Paseo reports a child as failed or closed | `<title> (<agent>)` is failed or closed, as Paseo reports it |
 
-Your reply in that chat goes to the child it belongs to: through the child's pending question when Paseo lists one, or as a message to the child. When no child is left, the run acts on your reply as an instruction. The run does not write the same hand-off twice while you have not replied. A ready single-issue PR or final PR is not a hand-off but one line in the chat, and the run goes on with the other work. You can also open the child in Paseo to see what it did, or fix the issue and run `/engineering:execute #<n>` yourself.
+To answer a child, name it in your reply by its title, issue number or agent id, for example `execute #12: use option B`. The reply goes through the child's pending question when Paseo lists one, or as a message to the child. Every other message, such as "go on", is an instruction: the run reads the facts again and takes its steps again, which is also how you restart a run whose wake was lost. The run does not write the same hand-off twice while you have not replied. A ready single-issue PR or final PR is not a hand-off but one line in the chat, and the run goes on with the other work. You can also open the child in Paseo to see what it did, or fix the issue and run `/engineering:execute #<n>` yourself.
 
 ### Build one umbrella issue
 
