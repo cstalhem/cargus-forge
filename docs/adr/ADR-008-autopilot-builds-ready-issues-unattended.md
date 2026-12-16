@@ -51,7 +51,7 @@ status: active
 - **A claim label on the issue:** it copies Paseo's list of agents and goes stale when a child dies before its PR, which needs a repair step.
 - **A child that follows the skill file from the checkout when its typed prompt did not load:** it works only in the plugin's own repo, and it bypasses `$ARGUMENTS`, the injected rules and `allowed-tools`.
 - **One model for every phase:** execute is nearly all the tokens, and a sized sub-issue does not need the strongest model.
-- **The grader inherits its agent's model:** the same model then writes and grades the code before an unattended merge.
+- **The grader inherits its agent's model:** the same model then writes and grades the code before an unattended merge. A fix written on Opus is graded by a fresh Opus agent, so the rule is that the grader is never the agent that wrote the code.
 - **The run on Sonnet:** leading other agents and answering their questions is the work the strongest model is best at.
 - **A second execute child on a stronger model after a failure:** no PR has failed verify twice.
 - **A feature-branch check in Autopilot:** execute already stops when the umbrella has no linked feature branch.
