@@ -24,7 +24,7 @@ Umbrella issue: $ARGUMENTS
    - Keep each merged PR's `## Deviations` section, with the sub-issue number from its first line, for the final PR body in step 6.
    - List each open sub-issue that has no merged PR whose first line names it as its issue ("Sub-issue #<n> of"). A mention elsewhere in a body does not count. Ask about each one by number whether it needs no PR, for example because it is a repo setting, and say that a yes means the final PR closes it. Go on only when the user has said yes to every listed number; otherwise stop.
 3. **Branch.** If the session is not on the feature branch, run `git status --porcelain`. With no changes, run `git fetch origin <branch>` and `git switch <branch>`. Otherwise, or if the switch fails, stop and ask.
-4. **Merge main.** Run `git fetch origin main <branch>` and `git merge --ff-only origin/<branch>`. If that fails, or `git rev-list origin/<branch>..HEAD` prints anything, stop and ask, because the local branch holds work that no PR reviewed. Then run `git merge --no-edit origin/main`.
+4. **Merge main.** Run `git fetch origin main <branch>` and `git merge --ff-only origin/<branch>`. If that fails, or `git rev-list origin/<branch>..HEAD` prints anything, stop and ask, because the local branch holds work that no PR reviewed. Then take `main` in, as the rules say.
    - On a conflict, stop, list the files, and ask.
    - Run each pre-PR check, as the rules say. If one fails, stop and report it.
    - Run `git push -u origin <branch>`. verify grades only a pushed head.
