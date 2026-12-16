@@ -44,5 +44,5 @@ status: active
 
 ## Consequences
 - Each new fact that a skill needs, needs a script, and each script needs a pre-approval line.
-- The model cannot start a Build phase on its own. Autopilot can start one, through a child agent whose prompt types the skill, and only once you created its schedule ([ADR-008](ADR-008-autopilot-builds-ready-issues-unattended.md)).
+- The model cannot start a Build phase on its own. Autopilot can start one, through a child agent whose prompt types the skill, and only in a run that you type ([ADR-008](ADR-008-autopilot-builds-ready-issues-unattended.md)).
 - Scripted facts work in Remote Control sessions.
