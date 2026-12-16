@@ -72,9 +72,10 @@ An answer reaches a child through one payload, whether Autopilot chose it or the
 2. In every case, call `send_agent_prompt` with the child's `agentId` and a `prompt`. For an answer that Autopilot chose, its first line is `Autopilot: answer <k> of 3`, then the answer and its reason, so the count is in the child's messages. For the user's reply, the prompt is the reply.
 
 ## Reply
-A message from the user, not Paseo's notice, is a reply only when it answers a hand-off in this chat that no reply has answered yet: it names the child, by its title, issue or agent id, or exactly one hand-off is unanswered and the message answers that hand-off's question. A message that is neither, such as "go on", is an instruction for this run.
-- **A reply, and its child is listed and not archived:** give the child the reply as the Answer a child section says, reply with one line, `Autopilot: passed your reply to <title> (<agent id>).`, and end the turn.
-- **Otherwise,** an instruction, or a reply whose child is gone: act on it through the steps, taking them again from step 3, and say in one line what you did.
+A child has an open hand-off when `list_agents` lists it with `archivedAt` null and it holds a pending request, or its last reply's first line is `<title>: stopped on a question` or `<title>: stopped: <reason>`, or its `status` is `error` or `closed`. Paseo says what is open, and this chat does not.
+A message from the user, not Paseo's notice, is a reply to the child that it names, by its title, issue or agent id. When it names none, it is a reply to the one child with a pending request, if exactly one has one. Any other message, such as "go on", is an instruction for this run.
+- **A reply, to a child with an open hand-off:** give the child the reply as the Answer a child section says, reply with one line, `Autopilot: passed your reply to <title> (<agent id>).`, and end the turn.
+- **Otherwise,** an instruction, or a reply to a child that is archived or has no open hand-off: act on it through the steps, taking them again from step 3, and say in one line what you did.
 
 ## Children
 To start a child, execute or ship, first read its model: call the `list_models` tool with `provider` `claude`, and keep the models whose `id` names Sonnet and whose `legacy` is not true. Exactly one is the current Sonnet model, `<sonnet>`. If the list holds none or more than one, start no child: reply with one line that says so and names the ids, and end the turn.
