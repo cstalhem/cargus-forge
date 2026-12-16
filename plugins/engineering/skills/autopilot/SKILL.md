@@ -72,9 +72,9 @@ An answer reaches a child through one payload, whether Autopilot chose it or the
 2. In every case, call `send_agent_prompt` with the child's `agentId` and a `prompt`. For an answer that Autopilot chose, its first line is `Autopilot: answer <k> of 3`, then the answer and its reason, so the count is in the child's messages. For the user's reply, the prompt is the reply.
 
 ## Reply
-A message from the user, not Paseo's notice, answers the newest hand-off in this chat that no reply has answered yet. The child it belongs to is the one the message names, else the one that hand-off named.
-- **There is an unanswered hand-off, and its child is listed and not archived:** give the child the reply as the Answer a child section says, reply with one line, `Autopilot: passed your reply to <title> (<agent id>).`, and end the turn.
-- **Otherwise,** with no unanswered hand-off or no child left: act on the reply as an instruction for this run, through the steps, and say in one line what you did.
+A message from the user, not Paseo's notice, is a reply only when it answers a hand-off in this chat that no reply has answered yet: it names the child, by its title, issue or agent id, or exactly one hand-off is unanswered and the message answers that hand-off's question. A message that is neither, such as "go on", is an instruction for this run.
+- **A reply, and its child is listed and not archived:** give the child the reply as the Answer a child section says, reply with one line, `Autopilot: passed your reply to <title> (<agent id>).`, and end the turn.
+- **Otherwise,** an instruction, or a reply whose child is gone: act on it through the steps, taking them again from step 3, and say in one line what you did.
 
 ## Children
 To start a child, execute or ship, first read its model: call the `list_models` tool with `provider` `claude`, and keep the models whose `id` names Sonnet and whose `legacy` is not true. Exactly one is the current Sonnet model, `<sonnet>`. If the list holds none or more than one, start no child: reply with one line that says so and names the ids, and end the turn.
