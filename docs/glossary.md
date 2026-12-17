@@ -66,7 +66,7 @@ _Avoid_: convention, guideline
 **Trace**: A numbered walk through one dated run of a design, one line per step: who acts, what it reads or keeps, and whether it waits for the user; discuss shows one for each design that adds a part that runs.
 _Avoid_: walkthrough, dry run
 
-**Hand-off**: The message in its own chat with which Autopilot gives you a child or a PR it cannot go on with; it then ends its turn and waits, and your reply there is the answer.
+**Hand-off**: The message in its own chat with which Autopilot gives you a child or a PR it cannot go on with; only that child or PR waits while the run goes on with the other work, and your reply there that names the child is the answer.
 _Avoid_: escalation, notification, comment
 
 **CI wait**: The time an execute run is idle after a PENDING verdict: execute watches its PR through Paseo and ends its turn, and Paseo wakes the same agent when the checks finish, which then calls verify again.
