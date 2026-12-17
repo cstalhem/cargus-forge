@@ -2,7 +2,7 @@
 
 Set up a repo for the plugin, turn a request into GitHub issues, build each one into a verified pull request, let Autopilot build ready issues unattended, have agents study the whole repo for simplifications with anneal, delete code comments with delete-comment, and see where each issue stands: setup, discuss, slice, execute, verify, ship, next, autopilot, anneal, delete-comment.
 
-The plugin keeps its record of the work in GitHub: issues, branches and pull requests. discuss and slice write issues only after your yes. You merge every PR into `main` yourself; when you turn [Autopilot](#autopilot) on, it merges sub-issue PRs into their feature branch for you. The skills run in Paseo agents.
+The plugin keeps its record of the work in GitHub: issues, branches and pull requests. discuss and slice write issues only after your yes. You merge every PR into `main` yourself; when you type [Autopilot](#autopilot), it merges sub-issue PRs into their feature branch for you. The skills run in Paseo agents.
 
 ## Requirements
 
@@ -37,10 +37,10 @@ Then run `/engineering:setup` once per repo, from its top folder. Plugin updates
 |---|---|
 | `/engineering:setup` | Writes a setup umbrella issue, its feature branch and one sub-issue for each step that the repo needs before the plugin works in it, after your yes, and changes no file in the repo. Runs on Fable for the turn it is typed in. |
 | `/engineering:discuss <request or #issue>` | Shapes a request into one issue through question rounds: a single issue if it passes the size test, or an umbrella issue if it does not. The turn discuss is typed in runs on Fable, and it covers loading, reading the code and writing the challenge round; the turns after it, which change each round by the Critic's answer and write the later rounds, run on the session's model, and starting the session with `/model fable` keeps all of discuss on Fable. Before it shows a round, a Critic, a Paseo agent on Codex's GPT-6.3-Astra, reads it against the owner profile, so a point the profile decides reaches you as a `Settled:` line that you can override, not as a question. |
-| `/engineering:execute <#issue>` | Builds one issue on its branch test-first, one scenario at a time: it writes each scenario test, sees it fail for the right reason, then writes the code, and its PR body records each scenario test's red run or the reason a scenario has no test. It builds until the issue's verify command passes, then runs a reflect step that adds the rules and the checks that the work proved, in a draft PR it opens after its first commit. |
+| `/engineering:execute <#issue>` | Builds one issue on its branch test-first, one scenario at a time: it writes each scenario test, sees it fail for the right reason, then writes the code, and its PR body records each scenario test's red run or the reason a scenario has no test. It builds until the issue's verify command passes, then runs a reflect step that adds the rules and the checks that the work proved, in a draft PR it opens after its first commit. When it resumes a branch whose base has moved on, it puts a ready PR back to draft, takes the base in by merge, settles a conflict from the issue, the PR and the base's log or asks you when it cannot tell which side should win, and goes on from its checks with the PR body kept. |
 | `/engineering:next` | Compares the open issues' bodies, statuses and links for shared files, conflicting goals and dependencies, and recommends one next command and why, with the order of the issues that relate. |
 | `/engineering:ship <#umbrella issue>` | Takes an umbrella issue's feature branch to a ready final PR into `main`. |
-| `/engineering:autopilot [#umbrella issue]` | Runs Autopilot in a Paseo agent: proposes its hourly schedule on the first run, then builds ready issues unattended. With the optional `#<umbrella issue>` argument, it builds only that umbrella issue and leaves the schedule alone. See [Autopilot](#autopilot). |
+| `/engineering:autopilot [#umbrella issue]` | Runs Autopilot in a Paseo agent: builds ready issues, and stays in its agent until you archive it. With the optional `#<umbrella issue>` argument, it builds only that umbrella issue. See [Autopilot](#autopilot). |
 | `/engineering:anneal` | Has agents study the whole repo by area, and turns each confirmed finding into a fix sub-issue under one umbrella issue, or into a request. See [Anneal](#anneal). |
 | `/engineering:delete-comment [path]` | Sorts each code comment under the path, or in the whole repo, deletes it, moves a real reason into an ADR, files a request for code that a comment excused, and lowers the repo's comment baseline. Leaves its changes uncommitted. |
 
@@ -90,61 +90,52 @@ Run `/engineering:next` at any point to see where things stand and what to run n
 
 ## Autopilot
 
-Autopilot is the unattended Build runner. You shape requests in discuss and review PRs into `main`; Autopilot does everything between: it builds each ready issue and each sliced umbrella issue in child agents until a single issue's PR or the final PR is ready for your review. `/engineering:autopilot` runs it in a Paseo agent, on the always-on host that runs Paseo. A Paseo schedule starts each hourly run as a fresh agent in its own worktree, each child is an agent in its own worktree, and Paseo's own tools, which every Paseo agent can load, start the children, read them and wake the run when a child's turn ends.
+Autopilot is the Build runner that you type. You shape requests in discuss and review PRs into `main`; Autopilot does everything between: it builds each ready issue and each sliced umbrella issue in child agents until a single issue's PR or the final PR is ready for your review. `/engineering:autopilot` runs it in a Paseo agent, on the always-on host that runs Paseo. It has no schedule and never archives its own workspace: you start each run by typing it, and the run stays until you archive it. Each child is an agent in its own worktree, and Paseo's own tools, which every Paseo agent can load, start the children, read them and wake the run when a child's turn ends.
 
 ### Preparing the host
 
-1. Install Paseo and run it as a service, so the host runs schedules while no one watches it.
+1. Install Paseo and run it as a service, so the host keeps running while no one watches it.
 2. Run `gh auth login` on the host as the user that runs Paseo, with access to the repo. The skills read and write GitHub through `gh api`.
 3. Install the plugin on the host: `claude plugin marketplace add cstalhem/cargus-forge` and `claude plugin install engineering@cargus-forge`. Each run checks with `claude plugin list` that an installed copy is there, because a child agent loads the plugin from it, and stops with these two commands otherwise.
-4. Add the repo as a Paseo project. Each run works in a worktree of the repo's main folder, and each child in a worktree from `main` on the remote.
+4. Add the repo as a Paseo project. Each child works in a worktree from `main` on the remote.
 
-Then open an agent on the project in Bypass mode, and run `/engineering:autopilot`. A Paseo schedule takes its mode from the agent that creates it, so a run in another mode says so and proposes nothing. The first run finds no schedule and proposes one; it creates it only after your yes. The schedule's settings, as you see them in Paseo's list of schedules:
-
-| Setting | Value |
-|---|---|
-| Name | `engineering: autopilot` |
-| Schedule | every hour, on the hour |
-| Each run | a fresh agent in its own worktree of the repo's main folder, with the prompt `/engineering:autopilot`, kept after its turn so that Paseo can wake it |
-| Model and mode | Fable, in Bypass mode; every child runs on Sonnet, in Bypass mode |
-
-Pause or delete the schedule in that list. A run that finds it paused says so in one line with the schedule's name and goes on, so you can drive Autopilot by hand in an agent of your own with the schedule paused.
+Then open an agent on the project in Bypass mode, and run `/engineering:autopilot`. The run reads, proposes and creates no Paseo schedule.
 
 ### What a run does
 
 A run is one agent: the turn in which the skill is typed, and each later turn that Paseo starts in it when a child's turn ends. Each turn takes these steps in order, and ends when a step says so:
 
 1. **Plugin.** The run checks with `claude plugin list` that an installed copy of the engineering plugin is on the host, as [Preparing the host](#preparing-the-host) says, and stops with those instructions otherwise.
-2. **Children.** A child is an agent in Paseo's list of agents that is not archived, carries the label `repo` with this repo's name and is titled `execute #<n>` or `ship #<u>`; that entry is its claim on the issue, and Autopilot keeps no copy. Each child is started in its own worktree from `main` on the remote, on Sonnet, in Bypass mode, because no one answers a permission prompt unattended. Its only message is the typed `/engineering:execute #<n>` or `/engineering:ship #<u>`. While a child is working, the run starts nothing and ends its turn. When a child's turn ends, Paseo wakes the run, which reads the facts again and takes its steps again. execute and ship open their last reply with `<title>: stopped on a question` or `<title>: stopped: <reason>` when they stop, and the run reads that line: a child that stopped on a question gets an answer, through its pending question in Paseo and a message that starts with `Autopilot: answer <k> of 3`: the child's recommended answer, or the answer that changes no scenario and no decision of the issue, at most three times. A child that stopped for another reason is handed off. A child whose turn ended with neither line, such as one in execute's CI wait, gets no hand-off and keeps its claim. execute records each answer in the PR under `## Deviations` as `Autopilot: <question> → <answer>, because <why>`, and ship gathers those lines into the final PR, so you read them at review.
-3. **Merge.** Autopilot squash-merges each sub-issue PR that verify marked ready, one at a time, and reads back that it merged. It merges nothing else: a single issue's PR and a final PR wait for you, and execute, verify and ship still merge nothing.
-4. **Review.** A ready single-issue PR or final PR without an `Autopilot: ready for your review` comment gets one. Review runs before Ship and Execute, so a run hands a ready PR off before it starts the next child, and it reads the open final PR of every umbrella issue whose sub-issues are all done, whether or not the umbrella issue has a ship child.
+2. **Children.** A child is an agent in Paseo's list of agents that is not archived, carries the label `repo` with this repo's name and is titled `execute #<n>`, `fix #<n>` or `ship #<u>`; that entry is its claim on the issue, and Autopilot keeps no copy. Each `execute` and `ship` child is started in its own worktree from `main` on the remote, on Sonnet, in Bypass mode, because no one answers a permission prompt unattended. Its only message is the typed `/engineering:execute #<n>` or `/engineering:ship #<u>`. A child keeps its claim while it waits for your answer, so the run starts no second child for its issue. While a child is working, the run starts nothing and ends its turn, but it first reads every other child, so a question from one child is handled in the turn that another child is working. When a child's turn ends, Paseo wakes the run, which reads the facts again and takes its steps again. execute and ship open their last reply with `<title>: stopped on a question` or `<title>: stopped: <reason>` when they stop, and the run reads that line: a child that stopped on a question, a `fix` child excepted, gets an answer, through its pending question in Paseo and a message that starts with `Autopilot: answer <k> of 3`: the child's recommended answer, or the answer that changes no scenario and no decision of the issue, at most three times. A child that stopped for another reason, or that Paseo reports as failed or closed, is handed off. A child whose turn ended with neither line, such as one in execute's CI wait, gets no hand-off and keeps its claim. execute records each answer in the PR under `## Deviations` as `Autopilot: <question> → <answer>, because <why>`, and ship gathers those lines into the final PR, so you read them at review.
+3. **Merge.** Autopilot squash-merges each sub-issue PR that verify marked ready, one at a time, and reads back that it merged. It merges only at the commit that verify's newest PASS checked, which it passes to GitHub as the merge's `sha`: with no verdict for the PR's latest commit it asks the PR's child to run verify again, and a merge that GitHub refuses for any other reason than a conflict is a hand-off. A merge that GitHub refuses because of a conflict starts a child `fix #<n>`, on the one Opus model that Paseo's model list does not mark as legacy, in the workspace of the child that built the PR, or in a new workspace when that one is gone. Its only message is `/engineering:execute #<n>`: execute takes the base in, settles the conflict and calls verify, and the run merges at the new checked commit. A later conflict on the same PR sends that child the same command once it is not working. When a `fix` child stops on a question, the run hands the question to you with no automatic answer. A fresh Opus agent grades the fix, so no agent grades its own work. It merges nothing else: a single issue's PR and a final PR wait for you, and execute, verify and ship still merge nothing.
+4. **Review.** A ready single-issue PR or final PR gets one line in the run's own chat and no comment on the PR, and the run goes on with the other work. Review runs before Ship and Execute, so a run says that a PR is ready before it starts the next child, and it reads the open final PR of every umbrella issue whose sub-issues are all done, whether or not the umbrella issue has a ship child.
 5. **Ship.** When every sub-issue of an umbrella issue is done and Review found no open final PR for it, Autopilot starts a child `ship #<u>`.
-6. **Execute.** When no child is working, Autopilot starts one child `execute #<n>` for the first issue under `### Ready to build` in `/engineering:next`'s report, so sub-issues run one at a time in blocked-by order. The child runs on the one Sonnet model that Paseo's model list does not mark as legacy, because execute is nearly all the tokens and a sized sub-issue does not need the strongest model. When the list holds none or more than one, the run starts no child and says so.
+6. **Execute.** When no child is working, Autopilot starts one child `execute #<n>` for the first issue under `### Ready to build` in `/engineering:next`'s report, so issues are built in blocked-by order, the only order there is. The child runs on the one Sonnet model that Paseo's model list does not mark as legacy, because execute is nearly all the tokens and a sized sub-issue does not need the strongest model. When the list holds none or more than one, the run starts no child and says so.
 
-In short, Autopilot merges each ready sub-issue PR, comments on a ready single-issue PR or final PR, then starts ship and execute children one at a time. A run that waits on a child it started or answered stays, so that Paseo can wake it. A run that waits on no child archives its own workspace, unless that workspace is the repo's main folder, which is yours. A missed wake waits at most one hour, because the next scheduled run reads the same facts and the same agents. Autopilot keeps no state of its own: Paseo's list of agents, the comments it posts and `status.sh` are its record. It sends no notification of its own.
+In short, Autopilot merges each ready sub-issue PR, says in its chat when a single-issue PR or final PR is ready, then starts ship, execute and fix children. A turn ends and the run stays in its agent, so that Paseo can wake it, and it never archives its own workspace. A missed wake leaves the run idle until you send it a message. Autopilot keeps no state of its own: Paseo's list of agents and `status.sh` are its record, and its own chat holds what it asked. It posts no comment on GitHub.
 
-### The three hand-offs
+### Hand-offs
 
-A hand-off is one comment, and the comment is the record: Autopilot never hands the same thing off twice. `<title>` is the child's title and `<agent>` its agent id.
+A hand-off is a message in the run's own chat, and Autopilot posts no comment on GitHub, so you answer where you already work. Only the child or the PR it names stops: in the same turn the run goes on to merge ready sub-issue PRs, say which PRs are ready and start the next child. `<title>` is the child's title and `<agent>` its agent id.
 
-| Hand-off | Comment | Where |
-|---|---|---|
-| A child asks a fourth question after three answers | `Autopilot: stopped, <title> (<agent>) asked a fourth question after three answers: <question>` | the issue |
-| A child stopped for another reason, such as execute sending a single issue back to discuss | `Autopilot: stopped, <title> (<agent>) stopped: <reason>` | the issue |
-| A single issue's PR or a final PR is ready | `Autopilot: ready for your review: PR #<pr>, <title>, for #<n>.` | the PR |
+| Hand-off | What the message says |
+|---|---|
+| A child asks a fourth question after three answers | `<title> (<agent>)` asked a fourth question after three answers, with the question and its recommended answer |
+| A `fix #<n>` child stops on a question | `<title> (<agent>)` asked, with the question and its recommended answer, and no automatic answer |
+| A child stopped for another reason, such as execute sending a single issue back to discuss | `<title> (<agent>)` stopped, with the reason |
+| Paseo reports a child as failed or closed | `<title> (<agent>)` is failed or closed, as Paseo reports it |
 
-Open the agent the comment names in Paseo to see what the child did, answer it there, or fix the issue and run `/engineering:execute #<n>` yourself.
+To answer a child, name it in your reply by its title, issue number or agent id, for example `execute #12: use option B`. The reply goes through the child's pending question when Paseo lists one, or as a message to the child. Every other message, such as "go on", is an instruction: the run reads the facts again and takes its steps again, which is also how you restart a run whose wake was lost. The run writes a hand-off for a child once: only a reply that names the child clears it, so "go on" does not make the run write it again. A ready single-issue PR or final PR is not a hand-off but one line in the chat, and the run goes on with the other work. You can also open the child in Paseo to see what it did, or fix the issue and run `/engineering:execute #<n>` yourself.
 
 ### Build one umbrella issue
 
-`/engineering:autopilot #<umbrella issue>` builds that umbrella issue only, from its ready sub-issues to its final PR, without the schedule. Type it in an agent in Bypass mode. A run with the argument:
+`/engineering:autopilot #<umbrella issue>` builds that umbrella issue only, from its ready sub-issues to its final PR. Type it in an agent in Bypass mode. A run with the argument:
 
-- reads and changes no schedule;
 - stops with `Autopilot: #<u> is not an open umbrella issue with sub-issues; run /engineering:next to see its status.` when `/engineering:next` does not list `#<u>` under Umbrellas with its sub-issues done count;
 - answers, hands off, merges, reviews, ships and executes only the umbrella issue and its sub-issues, and does not wait on a working child of another issue;
 - replies `Autopilot: nothing to do for #<u>.` when nothing is left.
 
-Paseo wakes the same agent when a child's turn ends, and that turn reads the argument from the skill text it already follows. A typed run has no hourly backstop: if a wake is lost, type the same command again, in any agent in Bypass mode.
+Paseo wakes the same agent when a child's turn ends, and that turn reads the argument from the skill text it already follows. If a wake is lost, the run stays idle until you send it a message.
 
 ## Anneal
 
